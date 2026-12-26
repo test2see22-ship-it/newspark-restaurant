@@ -148,7 +148,7 @@
       .tabs a { display: grid; justify-items: center; gap: 4px; min-height: 52px; padding: 7px 2px; border-radius: 16px;
         font-size: 11px; color: var(--ink-2); }
       .tabs a svg { width: 20px; height: 20px; }
-      .tabs a.on { color: var(--gold-2); background: rgba(212,175,106,0.1); }
+      .tabs a.on { color: var(--gold-2); background: #241f17; }
       @media (min-width: 980px) { .tabs { display: none; } }
       @media (max-width: 979px) { body { padding-bottom: 86px; } }
 
@@ -274,31 +274,85 @@
       .switch input:focus-visible + i { outline: 2px solid var(--gold-2); outline-offset: 3px; }
 
       /* booking */
-      .book { display: grid; gap: 18px; margin-top: 28px; }
-      @media (min-width: 1000px) { .book { grid-template-columns: 1.25fr 1fr; align-items: start; } }
-      .hall { position: relative; height: clamp(340px, 62vw, 560px); overflow: hidden; perspective: 1100px; border-radius: var(--radius);
-        background: radial-gradient(60% 60% at 50% 50%, rgba(212,175,106,0.08), transparent 70%), #08080c; border: 1px solid var(--line); }
-      .hall__cam { position: absolute; inset: 0; display: grid; place-items: center; transition: transform 1.1s var(--ease); transform-style: preserve-3d; }
-      .floor { position: relative; width: min(78vw, 440px); aspect-ratio: 1; transform: rotateX(58deg) rotateZ(-40deg); transform-style: preserve-3d;
-        border-radius: 18px; border: 1px solid var(--line);
-        background: repeating-linear-gradient(0deg, rgba(212,175,106,0.06) 0 1px, transparent 1px 40px),
-          repeating-linear-gradient(90deg, rgba(212,175,106,0.06) 0 1px, transparent 1px 40px), linear-gradient(135deg, #111118, #0a0a0e);
-        box-shadow: 0 60px 80px -30px #000, 0 0 0 1px rgba(255,255,255,0.03) inset; }
-      .floor__bar { position: absolute; inset-inline: 8%; top: 4%; height: 8%; border-radius: 10px; background: linear-gradient(90deg, rgba(255,63,180,0.25), rgba(34,225,255,0.25));
-        box-shadow: 0 0 24px rgba(255,63,180,0.35); display: grid; place-items: center; font-size: 10px; letter-spacing: 0.3em; color: #fff; transform: translateZ(6px); }
-      .tbl { position: absolute; width: 13%; aspect-ratio: 1; border-radius: 50%; border: 0; padding: 0; cursor: pointer; transform-style: preserve-3d;
-        transform: translate(-50%, -50%) translateZ(10px); background: radial-gradient(circle at 40% 35%, #f3d9a0, #a07a3a);
-        box-shadow: 0 0 20px rgba(212,175,106,0.6), 0 0 0 6px rgba(212,175,106,0.12); transition: transform 0.4s var(--ease), box-shadow 0.4s; }
-      .tbl span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 11px; font-weight: 800; color: #0a0a0d; transform: rotateZ(40deg); }
-      .tbl::before { content: ""; position: absolute; inset: -14px; }
-      .tbl--sq { border-radius: 18%; }
-      .tbl--vip { width: 30%; aspect-ratio: 2.2; border-radius: 18px; background: radial-gradient(circle at 40% 35%, #b4f6ff, #1a8fa6); box-shadow: 0 0 26px rgba(34,225,255,0.75), 0 0 0 6px rgba(34,225,255,0.14); }
-      .tbl--booked { background: radial-gradient(circle at 40% 35%, #ff8b8b, #7a1d1d); box-shadow: 0 0 16px rgba(255,60,60,0.55); cursor: not-allowed; }
-      .tbl.sel { transform: translate(-50%, -50%) translateZ(28px); box-shadow: 0 0 0 3px #fff, 0 0 44px var(--gold-2); }
-      .tbl--vip.sel { box-shadow: 0 0 0 3px #fff, 0 0 50px var(--cyan); }
-      .legend { position: absolute; inset-inline: 12px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 12px; color: var(--ink-2); }
-      .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-inline-end: 6px; vertical-align: middle; }
-      .hall__pick { position: absolute; top: 12px; inset-inline-start: 12px; padding: 8px 14px; font-size: 13px; }
+      #booking { scroll-margin-top: 0; }
+      @media (max-width: 979px) { #booking { padding-bottom: 190px; } }
+      .x-book { display: grid; gap: 22px; margin-top: 28px; min-width: 0; }
+      .x-book > * { min-width: 0; }
+      @media (min-width: 1000px) { .x-book { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; } }
+      .x-mapcol { display: grid; gap: 14px; justify-items: center; }
+      .x-map { position: relative; width: 100%; max-width: 640px; aspect-ratio: 1 / 1; perspective: 1200px; touch-action: pan-y;
+        border-radius: var(--radius); background: #07070a; border: 1px solid rgba(212,175,106,0.38);
+        box-shadow: 0 0 0 1px rgba(212,175,106,0.08) inset, 0 0 60px -12px rgba(212,175,106,0.35), 0 40px 90px -50px #000; }
+      .x-stage { position: absolute; inset: 0; transform-style: preserve-3d; transform: scale(0.96); will-change: transform; }
+      .x-stage > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: calc(var(--radius) - 4px);
+        user-select: none; -webkit-user-drag: none; pointer-events: none; }
+      .x-spot { position: absolute; inset: 0; border-radius: calc(var(--radius) - 4px); pointer-events: none; opacity: 0; transition: opacity 0.5s var(--ease);
+        background: radial-gradient(circle at var(--sx, 50%) var(--sy, 50%), rgba(255,235,190,0.16) 0, rgba(255,235,190,0.05) 9%, rgba(4,4,6,0.45) 24%, rgba(4,4,6,0.45) 100%); }
+      .x-map.has-sel .x-spot { opacity: 1; }
+      .x-hots { position: absolute; inset: 0; z-index: 5; transform: translateZ(30px); transform-style: preserve-3d; pointer-events: none; }
+      .x-hot { --c: 212,175,106; position: absolute; z-index: 6; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; margin: 0; border: 0;
+        border-radius: 50%; background: transparent; cursor: pointer; pointer-events: auto; transform: translate(-50%, -50%);
+        width: 50px; height: 50px; min-width: 50px; min-height: 50px;
+        transition: transform 0.35s var(--ease); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+      .x-hot::before { content: ""; position: absolute; inset: 12px; border-radius: 50%; border: 2px solid rgb(var(--c));
+        background: rgba(var(--c), 0.22); box-shadow: 0 0 14px rgba(var(--c), 0.85), inset 0 0 8px rgba(var(--c), 0.5); transition: background 0.3s, inset 0.3s; }
+      .x-hot::after { content: ""; position: absolute; inset: 12px; border-radius: 50%; border: 1px solid rgba(var(--c), 0.9);
+        animation: xpulse 2.2s ease-out infinite; pointer-events: none; }
+      @keyframes xpulse { from { transform: scale(1); opacity: 0.9; } to { transform: scale(2.1); opacity: 0; } }
+      .x-hot--vip { --c: 34,225,255; }
+      .x-hot--booked { --c: 235,72,72; cursor: not-allowed; }
+      .x-hot--booked::after { animation-duration: 3.4s; }
+      .x-hot:hover:not(:disabled) { transform: translate(-50%, -50%) scale(1.12); }
+      .x-hot.is-sel { --c: 243,217,160; transform: translate(-50%, -50%) scale(1.3); z-index: 8; }
+      .x-hot.is-sel::before { background: rgb(var(--c)); inset: 10px; box-shadow: 0 0 0 3px rgba(10,10,13,0.6), 0 0 26px rgba(243,217,160,1); }
+      .x-hot.is-fit:not(.is-sel)::before { background: rgba(var(--c), 0.55); box-shadow: 0 0 0 3px rgba(243,217,160,0.35), 0 0 22px rgba(var(--c), 1); }
+      .x-hot__lab { position: absolute; bottom: calc(100% + 2px); left: 50%; transform: translateX(-50%) translateY(4px); white-space: nowrap;
+        padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.6; color: var(--ink); pointer-events: none;
+        background: rgba(10,10,14,0.78); border: 1px solid rgba(var(--c), 0.55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+        opacity: 0; transition: opacity 0.25s, transform 0.25s var(--ease); }
+      .x-hot.is-sel .x-hot__lab { font-size: 12px; transform: translateX(-50%) scale(0.8); transform-origin: bottom center; }
+      .x-hot--start .x-hot__lab { left: 0; transform: translateY(4px); }
+      .x-hot--end .x-hot__lab { left: auto; right: 0; transform: translateY(4px); }
+      .x-hot:hover .x-hot__lab, .x-hot:focus-visible .x-hot__lab, .x-hot.is-sel .x-hot__lab { opacity: 1; }
+      .x-hot:hover .x-hot__lab, .x-hot:focus-visible .x-hot__lab { transform: translateX(-50%); }
+      .x-hot--start:hover .x-hot__lab, .x-hot--start:focus-visible .x-hot__lab, .x-hot--end:hover .x-hot__lab, .x-hot--end:focus-visible .x-hot__lab { transform: none; }
+      .x-hot.is-sel.x-hot--start .x-hot__lab, .x-hot.is-sel.x-hot--end .x-hot__lab { transform: scale(0.8); }
+      .x-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; font-size: 13px; color: var(--ink-2); }
+      .x-legend span { display: inline-flex; align-items: center; gap: 7px; }
+      .x-legend i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid currentColor; box-shadow: 0 0 10px currentColor; }
+      .x-picked { width: 100%; max-width: 640px; padding: 14px 18px; display: flex; align-items: center; gap: 14px; min-height: 72px; }
+      .x-picked__ic { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line); color: var(--gold-2); }
+      .x-picked__ic svg { width: 20px; height: 20px; }
+      .x-picked b { display: block; font-weight: 700; font-size: 16px; }
+      .x-picked small { color: var(--ink-2); font-size: 13px; }
+      .x-picked.is-on { border-color: rgba(243,217,160,0.55); box-shadow: 0 0 34px -14px var(--glow); }
+      .x-lastbk { font-size: 12.5px; color: var(--ink-2); text-align: center; }
+      .x-lastbk:empty { display: none; }
+      input[type="date"].input { color-scheme: dark; direction: rtl; }
+      input[type="date"].input::-webkit-calendar-picker-indicator { filter: invert(0.8) sepia(1) saturate(3) hue-rotate(5deg); cursor: pointer; }
+      .x-row2 { display: grid; gap: 16px; }
+      @media (min-width: 560px) { .x-row2 { grid-template-columns: 1fr 1fr; } }
+      .x-err { color: #ff9a9a; font-size: 13px; margin-top: 6px; }
+      .x-err:empty { display: none; }
+      .x-bad .input, .x-bad .slots, .x-bad.x-picked { border-color: rgba(255,120,120,0.7); }
+      .x-warn { margin-top: 8px; font-size: 13px; color: #ffcf8a; padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(255,190,110,0.35); background: rgba(255,170,60,0.06); }
+      .x-warn[hidden] { display: none; }
+      .x-submit { width: 100%; min-height: 52px; font-size: 16px; }
+      /* ticket modal */
+      .x-tk { position: fixed; inset: 0; z-index: 95; display: none; place-items: center; padding: 16px; }
+      .x-tk.open { display: grid; }
+      .x-tk__bg { position: absolute; inset: 0; background: rgba(4,4,6,0.8); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+      .x-tk__card { position: relative; width: min(420px, 100%); max-height: calc(100svh - 32px); overflow: auto; padding: 26px 22px; text-align: center;
+        background: linear-gradient(160deg, rgba(30,28,24,0.92), rgba(12,12,16,0.94)); animation: pop 0.6s var(--ease); box-shadow: 0 0 80px -20px var(--glow); }
+      .x-tk__logo { display: inline-flex; align-items: center; gap: 8px; letter-spacing: 0.26em; font-weight: 800; color: var(--gold-2); font-size: 14px; direction: ltr; }
+      .x-tk__ok { margin-top: 10px; font-size: 22px; }
+      .x-tk canvas { display: block; width: 132px; height: 132px; margin: 16px auto 10px; border-radius: 12px; image-rendering: pixelated; }
+      .x-tk__code { font-size: 22px; font-weight: 800; letter-spacing: 0.14em; color: var(--gold-2); direction: ltr; }
+      .x-tk dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; text-align: start; font-size: 14px; margin: 16px 0;
+        padding-top: 14px; border-top: 1px dashed var(--line); }
+      .x-tk dt { color: var(--ink-2); } .x-tk dd { margin: 0; }
+      .x-tk__btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+      .x-tk__btns .btn { flex: 1 1 140px; }
       .form { padding: clamp(18px, 3vw, 26px); display: grid; gap: 16px; }
       .field label, .field > span { display: block; font-size: 13px; color: var(--ink-2); margin-bottom: 8px; }
       .input { width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,0.04); }
@@ -307,19 +361,13 @@
       textarea.input { min-height: 90px; resize: vertical; }
       .slots { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
       .slots::-webkit-scrollbar { display: none; }
-      .slots .chip { min-height: 44px; padding: 0 14px; }
+      .slots .chip { min-height: 44px; padding: 0 14px; color: #d6d1cb; opacity: 1; transition: background-color 0.3s, border-color 0.3s; }
+      .slots .chip[aria-pressed="true"] { color: #0a0a0d; }
       .stepper { display: flex; align-items: center; gap: 10px; }
       .stepper button { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: var(--glass); cursor: pointer; font-size: 20px; }
       .stepper output { min-width: 60px; text-align: center; font-size: 20px; font-weight: 700; color: var(--gold-2); }
-      .err { color: #ff9a9a; font-size: 13px; min-height: 1em; }
       .carry { font-size: 13px; color: var(--ink-2); padding: 10px 14px; border-radius: 14px; border: 1px dashed var(--line); }
       .carry:empty { display: none; }
-      .ticket { display: none; padding: 24px; text-align: center; animation: pop 0.8s var(--ease); position: relative; }
-      .ticket.show { display: block; }
-      .ticket canvas { width: 140px; height: 140px; margin: 16px auto; border-radius: 12px; background: #f3d9a0; image-rendering: pixelated; }
-      .ticket__code { font-size: 22px; font-weight: 800; letter-spacing: 0.2em; color: var(--gold-2); direction: ltr; }
-      .ticket dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; text-align: start; font-size: 14px; margin: 16px 0; }
-      .ticket dt { color: var(--ink-2); } .ticket dd { margin: 0; }
       @keyframes pop { from { opacity: 0; transform: translateY(20px) scale(0.96); } }
 
       /* ambience */
@@ -437,13 +485,9 @@
       .hero__tag, .scroller, .tagline, .viewer__hint, .tabs a, .floor__bar, .switch small { font-size: 12px !important; }
       .logo { min-height: 44px; }
       .info dd a { display: inline-flex; align-items: center; min-height: 44px; }
-      .tbl { width: clamp(64px, 15%, 72px); background-color: #d4af6a; }
-      .tbl span { font-size: 14px; }
-      .tbl--booked { background-color: #b33a3a; }
-      .tbl--booked span { color: #fff; }
-      .tbl--vip { width: clamp(110px, 30%, 150px); background-color: #3cc9e0; }
-      .floor { width: min(88vw, 460px); transform: rotateX(46deg) rotateZ(-40deg); }
-      .hall { min-height: 400px; }
+      /* decorative layers never take taps */
+      .grain, .embers, .embers canvas, .cursor, .hero::after, .frame::after, .neon, .scroller, .toast, .pre.done { pointer-events: none !important; }
+      .x-hot { pointer-events: auto !important; }
 
       @media (prefers-reduced-motion: reduce) {
         html { scroll-behavior: auto; }
@@ -555,35 +599,45 @@
           <span class="eyebrow rv">رزرو میز روی نقشه‌ی سه‌بعدی</span>
           <h2 class="title rv" data-d="1">میزتان را در تالار انتخاب کنید</h2>
           <p class="lede rv" data-d="2">میزهای طلایی آزادند، قرمزها رزرو شده‌اند و لژ VIP با نور فیروزه‌ای می‌درخشد.</p>
-          <div class="book">
-            <div class="hall rv" id="hall">
-              <div class="hall__cam" id="cam"><div class="floor" id="floor"><div class="floor__bar">BAR · CHEF'S COUNTER</div></div></div>
-              <p class="hall__pick glass" id="pick">میزی انتخاب نشده</p>
-              <div class="legend"><span><i style="background: var(--gold-1)"></i>آزاد</span><span><i style="background: #d94545"></i>رزروشده</span><span><i style="background: var(--cyan)"></i>لژ VIP</span></div>
+          <div class="x-book">
+            <div class="x-mapcol">
+              <div class="x-map" id="xMap">
+                <div class="x-stage" id="xStage">
+                  <img src="hall_iso.webp" alt="نمای سه‌بعدی از بالای تالار نیو اسپارک با میزها و لژهای مخملی" width="1400" height="1400" decoding="async" />
+                  <div class="x-spot" id="xSpot" aria-hidden="true"></div>
+                  <div class="x-hots" id="xHots" role="group" aria-label="میزهای تالار"></div>
+                </div>
+              </div>
+              <div class="x-legend" aria-label="راهنمای رنگ‌ها">
+                <span style="color: #d4af6a"><i></i><em style="font-style: normal; color: var(--ink-2)">آزاد</em></span>
+                <span style="color: #eb4848"><i></i><em style="font-style: normal; color: var(--ink-2)">رزرو شده</em></span>
+                <span style="color: #22e1ff"><i></i><em style="font-style: normal; color: var(--ink-2)">VIP</em></span>
+              </div>
+              <div class="x-picked glass" id="xPicked" aria-live="polite">
+                <span class="x-picked__ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/></svg></span>
+                <div><b id="xPickName">یک میز را روی نقشه انتخاب کنید</b><small id="xPickMeta">روی دایره‌های طلایی یا فیروزه‌ای بزنید</small></div>
+              </div>
+              <p class="x-err" id="eTable" role="alert"></p>
+              <p class="x-lastbk" id="xLast"></p>
             </div>
-            <div>
-              <div class="form glass" id="bookForm">
-                <div class="carry" id="carry"></div>
-                <div class="field"><label for="fDate">تاریخ</label><select class="input" id="fDate"></select></div>
-                <div class="field"><span>ساعت</span><div class="slots" id="slots" role="group" aria-label="ساعت‌ها"></div></div>
-                <div class="field"><span>تعداد مهمان</span>
-                  <div class="stepper"><button type="button" id="gMinus" aria-label="کم کردن">−</button><output id="guests" class="num">۲</output><button type="button" id="gPlus" aria-label="افزودن">+</button></div>
-                </div>
-                <div class="field"><label for="fOcc">مناسبت</label>
-                  <select class="input" id="fOcc"><option value="">بدون مناسبت</option><option>تولد</option><option>سالگرد</option><option>کاری</option><option>خواستگاری</option></select>
-                </div>
-                <div class="field"><label for="fReq">درخواست ویژه</label><textarea class="input" id="fReq" placeholder="مثلاً میز کنار پنجره، کیک تولد، حساسیت غذایی…"></textarea></div>
-                <p class="err" id="fErr" role="alert"></p>
-                <button class="btn btn--gold" type="button" id="fSubmit">تأیید رزرو</button>
+
+            <div class="form glass" id="bookForm">
+              <div class="carry" id="carry"></div>
+              <div class="field" id="wDate"><label for="fDate">تاریخ</label><input class="input" type="date" id="fDate" /><p class="x-err" id="eDate"></p></div>
+              <div class="field" id="wTime"><span id="lTime">ساعت</span><div class="slots" id="slots" role="group" aria-labelledby="lTime"></div><p class="x-err" id="eTime"></p></div>
+              <div class="field"><span>تعداد مهمان</span>
+                <div class="stepper"><button type="button" id="gMinus" aria-label="کم کردن">−</button><output id="guests" class="num" aria-live="polite">۲</output><button type="button" id="gPlus" aria-label="افزودن">+</button></div>
+                <p class="x-warn" id="gWarn" hidden>ظرفیت این میز کافی نیست — میزهای مناسب روی نقشه پررنگ شده‌اند.</p>
               </div>
-              <div class="ticket glass" id="ticket" aria-live="polite">
-                <span class="eyebrow">رزرو شما تأیید شد</span>
-                <h3 style="font-size: 24px">تا دیدار در نیو اسپارک</h3>
-                <canvas id="qr" width="29" height="29" aria-label="کد ورود"></canvas>
-                <div class="ticket__code" id="tCode">NS-0000</div>
-                <dl id="tInfo"></dl>
-                <button class="btn" type="button" id="tNew">رزرو تازه</button>
+              <div class="field"><label for="fOcc">مناسبت</label>
+                <select class="input" id="fOcc"><option value="بدون مناسبت">بدون مناسبت</option><option>تولد</option><option>سالگرد</option><option>کاری</option><option>خواستگاری</option></select>
               </div>
+              <div class="x-row2">
+                <div class="field" id="wName"><label for="fName">نام</label><input class="input" id="fName" type="text" autocomplete="name" placeholder="نام و نام خانوادگی" /><p class="x-err" id="eName"></p></div>
+                <div class="field" id="wPhone"><label for="fPhone">شماره تماس</label><input class="input" id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="۰۹۱۲۳۴۵۶۷۸۹" dir="ltr" /><p class="x-err" id="ePhone"></p></div>
+              </div>
+              <div class="field"><label for="fReq">درخواست ویژه</label><textarea class="input" id="fReq" placeholder="مثلاً کیک تولد، حساسیت غذایی…"></textarea></div>
+              <button class="btn btn--gold x-submit" type="button" id="fSubmit">تأیید رزرو</button>
             </div>
           </div>
         </div>
@@ -712,6 +766,21 @@
 
     </div>
     <div class="toast glass" id="toast" role="status"></div>
+
+    <div class="x-tk" id="xTk" role="dialog" aria-modal="true" aria-labelledby="xTkTitle">
+      <div class="x-tk__bg" data-tk-close></div>
+      <div class="x-tk__card glass">
+        <span class="x-tk__logo"><svg class="spark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l3.2 10.8L30 16l-10.8 3.2L16 30l-3.2-10.8L2 16l10.8-3.2z" fill="#e9c67f"/></svg>NEW SPARK</span>
+        <h3 class="x-tk__ok" id="xTkTitle">رزرو شما تأیید شد</h3>
+        <canvas id="xQr" width="174" height="174" aria-hidden="true"></canvas>
+        <div class="x-tk__code num" id="xTkCode">NS-۰۰۰۰</div>
+        <dl id="xTkInfo"></dl>
+        <div class="x-tk__btns">
+          <button class="btn" type="button" id="xTkClose">بستن</button>
+          <button class="btn btn--gold" type="button" id="xTkNew">رزرو جدید</button>
+        </div>
+      </div>
+    </div>
 
     <div class="modal" id="dishModal" role="dialog" aria-modal="true" aria-labelledby="dmTitle">
       <div class="modal__bg" data-close></div>
@@ -1041,7 +1110,7 @@
           var inp = el("input"); inp.type = "checkbox"; inp.value = d.id;
           lab.appendChild(inp); lab.appendChild(cloneImg(d.img, ""));
           var t = el("span"); t.appendChild(el("b", null, d.name)); t.appendChild(el("small", "num", money(d.price) + " · " + fa(d.kcal) + " کیلوکالری")); lab.appendChild(t);
-          lab.appendChild(el("span", "tick", "✓"));
+          var tick = el("span", "tick"); tick.setAttribute("aria-hidden", "true"); lab.appendChild(tick);
           inp.addEventListener("change", function () { NS.pick(d.id, inp.checked); });
           list.appendChild(lab);
         });
@@ -1086,100 +1155,7 @@
           document.getElementById("booking").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
         });
 
-        /* ---------- booking floor ---------- */
-        var TABLES = [
-          { id: "۱", x: 20, y: 26, seats: 2 }, { id: "۲", x: 42, y: 26, seats: 2 }, { id: "۳", x: 64, y: 26, seats: 4, booked: true },
-          { id: "۴", x: 84, y: 30, seats: 2, sq: true }, { id: "۵", x: 18, y: 50, seats: 4, sq: true }, { id: "۶", x: 40, y: 50, seats: 4 },
-          { id: "۷", x: 62, y: 50, seats: 6, booked: true }, { id: "۸", x: 84, y: 56, seats: 4 }, { id: "۹", x: 18, y: 76, seats: 2 },
-          { id: "VIP", x: 58, y: 82, seats: 10, vip: true },
-        ];
-        var floor = $("#floor"), cam = $("#cam"), hall = $("#hall"), camT = { x: 0, y: 0, s: 1 }, selTable = null;
-        TABLES.forEach(function (t) {
-          var b = el("button", "tbl" + (t.sq ? " tbl--sq" : "") + (t.vip ? " tbl--vip" : "") + (t.booked ? " tbl--booked" : ""));
-          b.type = "button"; b.style.left = t.x + "%"; b.style.top = t.y + "%";
-          b.setAttribute("aria-label", (t.vip ? "لژ VIP" : "میز " + t.id) + "، " + fa(t.seats) + " نفره" + (t.booked ? "، رزرو شده" : ""));
-          if (t.booked) b.setAttribute("aria-disabled", "true");
-          b.appendChild(el("span", null, t.vip ? "VIP" : t.id));
-          b.addEventListener("click", function () {
-            if (t.booked) { NS.toast("این میز برای امشب رزرو شده است"); return; }
-            $$(".tbl", floor).forEach(function (x) { x.classList.remove("sel"); });
-            b.classList.add("sel"); selTable = t;
-            $("#pick").textContent = (t.vip ? "لژ VIP" : "میز " + t.id) + " · تا " + fa(t.seats) + " نفر";
-            if (guests > t.seats) { guests = t.seats; $("#guests").textContent = fa(guests); }
-            var hr = hall.getBoundingClientRect(), br = b.getBoundingClientRect();
-            var sx = br.left + br.width / 2 - (hr.left + hr.width / 2), sy = br.top + br.height / 2 - (hr.top + hr.height / 2);
-            var px = (sx - camT.x) / camT.s, py = (sy - camT.y) / camT.s, s = 1.3;
-            camT = { x: -px * s, y: -py * s, s: s };
-            cam.style.transform = "translate(" + camT.x.toFixed(1) + "px," + camT.y.toFixed(1) + "px) scale(" + s + ")";
-            $("#fErr").textContent = "";
-          });
-          floor.appendChild(b);
-        });
-
-        var dsel = $("#fDate");
-        for (var i = 0; i < 14; i++) {
-          var dt = new Date(); dt.setDate(dt.getDate() + i);
-          var label;
-          try { label = dt.toLocaleDateString("fa-IR", { weekday: "long", day: "numeric", month: "long" }); } catch (e) { label = fa(dt.getDate()) + "/" + fa(dt.getMonth() + 1); }
-          if (i === 0) label = "امروز · " + label; if (i === 1) label = "فردا · " + label;
-          var o = el("option", null, label); o.value = dt.toISOString().slice(0, 10); dsel.appendChild(o);
-        }
-        var slot = null, slots = $("#slots");
-        for (var m = 18 * 60; m <= 23 * 60; m += 30) {
-          (function (m) {
-            var txt = fa(String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"));
-            var c = el("button", "chip num", txt); c.type = "button"; c.setAttribute("aria-pressed", "false");
-            c.addEventListener("click", function () { $$(".chip", slots).forEach(function (x) { x.setAttribute("aria-pressed", x === c ? "true" : "false"); }); slot = txt; $("#fErr").textContent = ""; });
-            slots.appendChild(c);
-          })(m);
-        }
-        var guests = 2;
-        $("#gMinus").addEventListener("click", function () { guests = Math.max(1, guests - 1); $("#guests").textContent = fa(guests); });
-        $("#gPlus").addEventListener("click", function () {
-          var max = selTable ? selTable.seats : 12;
-          if (guests >= max) { NS.toast("ظرفیت این میز " + fa(max) + " نفر است"); return; }
-          guests++; $("#guests").textContent = fa(guests);
-        });
-
-        function drawQR(code) {
-          var c = $("#qr"), x = c.getContext("2d"), N = 29, seed = 0;
-          for (var i = 0; i < code.length; i++) seed = (seed * 31 + code.charCodeAt(i)) >>> 0;
-          function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
-          x.fillStyle = "#f3d9a0"; x.fillRect(0, 0, N, N); x.fillStyle = "#0a0a0d";
-          function finder(ox, oy) { x.fillRect(ox, oy, 7, 7); x.clearRect(ox + 1, oy + 1, 5, 5); x.fillStyle = "#f3d9a0"; x.fillRect(ox + 1, oy + 1, 5, 5); x.fillStyle = "#0a0a0d"; x.fillRect(ox + 2, oy + 2, 3, 3); }
-          for (var yy = 0; yy < N; yy++) for (var xx = 0; xx < N; xx++) {
-            var inF = (xx < 8 && yy < 8) || (xx > N - 9 && yy < 8) || (xx < 8 && yy > N - 9);
-            if (!inF && rnd() > 0.52) x.fillRect(xx, yy, 1, 1);
-          }
-          finder(0, 0); finder(N - 7, 0); finder(0, N - 7);
-        }
-        function showTicket(b) {
-          $("#bookForm").hidden = true; var tk = $("#ticket"); tk.classList.add("show");
-          $("#tCode").textContent = b.code; drawQR(b.code);
-          var dl = $("#tInfo"); dl.innerHTML = "";
-          [["میز", b.table], ["تاریخ", b.date], ["ساعت", b.time], ["مهمانان", fa(b.guests) + " نفر"], ["مناسبت", b.occ || "—"]].concat(b.menu ? [["منو", b.menu]] : [])
-            .forEach(function (r) { dl.appendChild(el("dt", null, r[0])); dl.appendChild(el("dd", null, r[1])); });
-        }
-        $("#fSubmit").addEventListener("click", function () {
-          var err = $("#fErr");
-          if (!selTable) { err.textContent = "لطفاً روی نقشه یک میز طلایی یا لژ VIP انتخاب کنید."; return; }
-          if (!slot) { err.textContent = "لطفاً ساعت را انتخاب کنید."; return; }
-          var btn = this; btn.disabled = true; btn.textContent = "در حال ثبت…";
-          setTimeout(function () {
-            var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", code = "NS-";
-            for (var i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
-            var b = { code: code, table: selTable.vip ? "لژ VIP" : "میز " + selTable.id, date: dsel.options[dsel.selectedIndex].textContent, time: slot, guests: guests,
-              occ: $("#fOcc").value, req: $("#fReq").value.slice(0, 300), menu: NS.menuSel ? NS.menuSel.names.join("، ") + " — " + money(NS.menuSel.total) : "" };
-            try { localStorage.setItem("newspark:lastBooking", JSON.stringify(b)); } catch (e) {}
-            btn.disabled = false; btn.textContent = "تأیید رزرو";
-            showTicket(b); $("#ticket").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
-          }, 700);
-        });
-        $("#tNew").addEventListener("click", function () { $("#ticket").classList.remove("show"); $("#bookForm").hidden = false; });
-        try {
-          var last = JSON.parse(localStorage.getItem("newspark:lastBooking") || "null");
-          if (last && last.code && !$("#carry").textContent) $("#carry").textContent = "آخرین رزرو شما: " + last.code + " · " + last.table + " · " + last.time;
-        } catch (e) {}
+        /* booking map lives in its own script below */
 
         /* ---------- ambience: WebAudio pad + mood ---------- */
         var actx = null, master = null, voices = [];
@@ -1259,6 +1235,279 @@
           if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { NS.toast("لطفاً یک ایمیل معتبر وارد کنید"); return; }
           $("#news").value = ""; NS.toast("عضویت شما ثبت شد؛ منوی فصل بعد را برایتان می‌فرستیم");
         });
+      })();
+    </script>
+    <script>
+      /* ---------- booking: photo-based 3D map + form (independent of the rest) ---------- */
+      (function () {
+        "use strict";
+        function initBooking() {
+          var $ = function (s, r) { return (r || document).querySelector(s); };
+          var FA = "۰۱۲۳۴۵۶۷۸۹";
+          var fa = function (v) { return String(v).replace(/\d/g, function (d) { return FA[d]; }); };
+          var toEn = function (s) { return String(s).replace(/[۰-۹]/g, function (d) { return FA.indexOf(d); }).replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); }); };
+          var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          function toast(m) { try { if (window.NS && window.NS.toast) window.NS.toast(m); } catch (e) {} }
+          function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+          function smooth() { return reduce ? "auto" : "smooth"; }
+
+          var map = $("#xMap"), stage = $("#xStage"), hots = $("#xHots"), spot = $("#xSpot");
+          if (!map || !stage || !hots) return;
+
+          var TABLES = [
+            { id: "t1", name: "میز ۱", x: 37, y: 40, seats: 4, kind: "available" },
+            { id: "t2", name: "میز ۲", x: 52, y: 48, seats: 4, kind: "available" },
+            { id: "t3", name: "میز ۳", x: 12, y: 53, seats: 4, kind: "booked" },
+            { id: "t4", name: "میز ۴", x: 29, y: 64, seats: 4, kind: "available" },
+            { id: "t5", name: "میز ۵", x: 50, y: 79, seats: 4, kind: "available" },
+            { id: "t6", name: "میز ۶", x: 75, y: 59, seats: 4, kind: "available" },
+            { id: "t7", name: "میز ۷", x: 89, y: 49, seats: 4, kind: "booked" },
+            { id: "t8", name: "میز خانوادگی ۸", x: 64, y: 38, seats: 8, kind: "available" },
+            { id: "v1", name: "VIP ۱ (لژ مخملی)", x: 19, y: 33, seats: 6, kind: "vip" },
+            { id: "v2", name: "VIP ۲ (لژ مخملی)", x: 36, y: 25, seats: 6, kind: "vip" },
+          ];
+          var TYPE = { available: "میز معمولی", vip: "لژ VIP مخملی", booked: "رزرو شده" };
+          var sel = null, guests = 2, slot = null;
+
+          /* ----- hotspots ----- */
+          function label(t) { return t.name + "، " + fa(t.seats) + " نفره، " + TYPE[t.kind]; }
+          function paint(t) {
+            var b = t.el;
+            b.className = "x-hot" + (t.kind === "vip" ? " x-hot--vip" : "") + (t.kind === "booked" ? " x-hot--booked" : "") +
+              (t.x <= 20 ? " x-hot--start" : t.x >= 80 ? " x-hot--end" : "") + (sel === t ? " is-sel" : "");
+            b.disabled = t.kind === "booked";
+            b.setAttribute("aria-label", label(t));
+            b.setAttribute("aria-pressed", sel === t ? "true" : "false");
+          }
+          TABLES.forEach(function (t) {
+            var b = mk("button"); b.type = "button";
+            b.style.left = t.x + "%"; b.style.top = t.y + "%";
+            b.appendChild(mk("span", "x-hot__lab", t.name));
+            t.el = b; paint(t);
+            b.addEventListener("click", function (e) { e.stopPropagation(); choose(t); });
+            hots.appendChild(b);
+          });
+
+          function choose(t) {
+            if (!t || t.kind === "booked") { toast("این میز رزرو شده است"); return; }
+            sel = t;
+            TABLES.forEach(paint);
+            spot.style.setProperty("--sx", t.x + "%"); spot.style.setProperty("--sy", t.y + "%");
+            map.classList.add("has-sel");
+            $("#xPickName").textContent = t.name;
+            $("#xPickMeta").textContent = "ظرفیت " + fa(t.seats) + " نفر · " + TYPE[t.kind];
+            $("#xPicked").classList.add("is-on");
+            clearErr("eTable", "xPicked");
+            checkCap();
+          }
+          function clearSel() {
+            sel = null; TABLES.forEach(paint); map.classList.remove("has-sel");
+            $("#xPickName").textContent = "یک میز را روی نقشه انتخاب کنید";
+            $("#xPickMeta").textContent = "روی دایره‌های طلایی یا فیروزه‌ای بزنید";
+            $("#xPicked").classList.remove("is-on"); checkCap();
+          }
+
+          /* ----- 3D tilt, drag, device tilt, idle float ----- */
+          var MAX = 8, cur = { x: 0, y: 0 }, tgt = { x: 0, y: 0 }, ori = null, oriBase = null, active = false, touch = null, visible = true, raf = 0;
+          var clamp = function (v) { return Math.max(-MAX, Math.min(MAX, v)); };
+          map.addEventListener("pointermove", function (e) {
+            var r = map.getBoundingClientRect(); if (!r.width) return;
+            if (e.pointerType === "mouse") {
+              active = true;
+              tgt.y = clamp(((e.clientX - r.left) / r.width - 0.5) * 2 * MAX);
+              tgt.x = clamp(-((e.clientY - r.top) / r.height - 0.5) * 2 * MAX);
+            } else if (touch) {
+              tgt.y = clamp(((e.clientX - touch.x) / r.width) * 2.4 * MAX);
+              tgt.x = clamp(-((e.clientY - touch.y) / r.height) * 2.4 * MAX);
+            }
+            kick();
+          });
+          map.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") { touch = { x: e.clientX, y: e.clientY }; active = true; } });
+          function release() { touch = null; active = false; tgt.x = 0; tgt.y = 0; kick(); }
+          map.addEventListener("pointerup", function (e) { if (e.pointerType !== "mouse") release(); });
+          map.addEventListener("pointercancel", release);
+          map.addEventListener("pointerleave", release);
+          var needsPerm = window.DeviceOrientationEvent && typeof window.DeviceOrientationEvent.requestPermission === "function";
+          if ("ondeviceorientation" in window && !needsPerm && !reduce) {
+            window.addEventListener("deviceorientation", function (e) {
+              if (e.beta == null || e.gamma == null) return;
+              if (!oriBase) oriBase = { b: e.beta, g: e.gamma };
+              ori = { x: clamp(-(e.beta - oriBase.b) * 0.35), y: clamp((e.gamma - oriBase.g) * 0.35) };
+              kick();
+            });
+          }
+          function frame(ts) {
+            raf = 0;
+            var gx = tgt.x, gy = tgt.y;
+            if (!active && ori) { gx = ori.x; gy = ori.y; }
+            cur.x += (gx - cur.x) * 0.08; cur.y += (gy - cur.y) * 0.08;
+            var t = (ts || 0) / 1000;
+            var fy = Math.sin(t * 0.9) * 4, fx = Math.sin(t * 0.6) * 1.2, fz = Math.cos(t * 0.5) * 1.2;
+            var rx = clamp(cur.x + fx), ry = clamp(cur.y + fz);
+            stage.style.transform = "translateY(" + fy.toFixed(2) + "px) rotateX(" + rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg) scale(0.96)";
+            if (visible) raf = requestAnimationFrame(frame);
+          }
+          function kick() { if (!reduce && visible && !raf) raf = requestAnimationFrame(frame); }
+          if (!reduce) {
+            if ("IntersectionObserver" in window) {
+              new IntersectionObserver(function (es) { visible = es[0].isIntersecting; kick(); }).observe(map);
+            }
+            document.addEventListener("visibilitychange", function () { visible = !document.hidden; kick(); });
+            kick();
+          }
+
+          /* ----- date ----- */
+          var dIn = $("#fDate"), now = new Date();
+          function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+          var today = iso(now);
+          dIn.min = today; dIn.value = today;
+          dIn.addEventListener("change", function () { clearErr("eDate", "wDate"); });
+          function niceDate(v) {
+            var p = v.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]);
+            try { return d.toLocaleDateString("fa-IR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); } catch (e) { return fa(v); }
+          }
+
+          /* ----- time slots ----- */
+          var slots = $("#slots");
+          for (var m = 18 * 60; m <= 23 * 60; m += 30) {
+            (function (m) {
+              var txt = fa(String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"));
+              var c = mk("button", "chip num", txt); c.type = "button"; c.setAttribute("aria-pressed", "false");
+              c.addEventListener("click", function () {
+                Array.prototype.forEach.call(slots.children, function (x) { x.setAttribute("aria-pressed", x === c ? "true" : "false"); });
+                slot = txt; clearErr("eTime", "wTime");
+              });
+              slots.appendChild(c);
+            })(m);
+          }
+
+          /* ----- guests ----- */
+          var gOut = $("#guests"), gWarn = $("#gWarn");
+          function setGuests(n) { guests = Math.max(1, Math.min(12, n)); gOut.textContent = fa(guests); checkCap(); }
+          function checkCap() {
+            var over = !!(sel && guests > sel.seats);
+            gWarn.hidden = !over;
+            TABLES.forEach(function (t) { t.el.classList.toggle("is-fit", over && t.kind !== "booked" && t.seats >= guests); });
+          }
+          $("#gMinus").addEventListener("click", function () { setGuests(guests - 1); });
+          $("#gPlus").addEventListener("click", function () { if (guests >= 12) toast("حداکثر ۱۲ مهمان"); setGuests(guests + 1); });
+
+          /* ----- errors ----- */
+          function setErr(id, wrap, msg) { $("#" + id).textContent = msg; if (wrap) $("#" + wrap).classList.add("x-bad"); }
+          function clearErr(id, wrap) { $("#" + id).textContent = ""; if (wrap) $("#" + wrap).classList.remove("x-bad"); }
+          $("#fName").addEventListener("input", function () { clearErr("eName", "wName"); });
+          $("#fPhone").addEventListener("input", function () { clearErr("ePhone", "wPhone"); });
+
+          /* ----- QR + ticket modal ----- */
+          function drawQR(code) {
+            var c = $("#xQr"), x = c.getContext && c.getContext("2d"); if (!x) return;
+            var N = 29, S = c.width / N, seed = 7, i;
+            for (i = 0; i < code.length; i++) seed = (seed * 31 + code.charCodeAt(i)) >>> 0;
+            function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+            x.fillStyle = "#f3d9a0"; x.fillRect(0, 0, c.width, c.height); x.fillStyle = "#0a0a0d";
+            function cell(cx, cy, w, h) { x.fillRect(cx * S, cy * S, (w || 1) * S, (h || 1) * S); }
+            for (var yy = 0; yy < N; yy++) for (var xx = 0; xx < N; xx++) {
+              var inF = (xx < 8 && yy < 8) || (xx > N - 9 && yy < 8) || (xx < 8 && yy > N - 9);
+              if (!inF && rnd() > 0.5) cell(xx, yy);
+            }
+            [[0, 0], [N - 7, 0], [0, N - 7]].forEach(function (p) {
+              x.fillStyle = "#0a0a0d"; cell(p[0], p[1], 7, 7);
+              x.fillStyle = "#f3d9a0"; cell(p[0] + 1, p[1] + 1, 5, 5);
+              x.fillStyle = "#0a0a0d"; cell(p[0] + 2, p[1] + 2, 3, 3);
+            });
+          }
+          var tk = $("#xTk"), lastFocus = null;
+          function openTk(b) {
+            $("#xTkCode").textContent = b.code;
+            var dl = $("#xTkInfo"); dl.textContent = "";
+            [["میز", b.table], ["تاریخ", b.dateLabel], ["ساعت", b.time], ["مهمانان", fa(b.guests) + " نفر"], ["مناسبت", b.occ], ["نام", b.name]]
+              .concat(b.menu ? [["منوی تشریفاتی", b.menu]] : [])
+              .forEach(function (r) { dl.appendChild(mk("dt", null, r[0])); dl.appendChild(mk("dd", null, r[1])); });
+            drawQR(b.code);
+            lastFocus = document.activeElement;
+            tk.classList.add("open"); document.body.classList.add("is-locked");
+            setTimeout(function () { try { $("#xTkClose").focus(); } catch (e) {} }, 30);
+          }
+          function closeTk() {
+            if (!tk.classList.contains("open")) return;
+            tk.classList.remove("open"); document.body.classList.remove("is-locked");
+            if (lastFocus && lastFocus.focus) try { lastFocus.focus({ preventScroll: true }); } catch (e) {}
+          }
+          $("#xTkClose").addEventListener("click", closeTk);
+          tk.querySelector("[data-tk-close]").addEventListener("click", closeTk);
+          document.addEventListener("keydown", function (e) { if (e.key === "Escape" && tk.classList.contains("open")) closeTk(); });
+          $("#xTkNew").addEventListener("click", function () {
+            closeTk();
+            slot = null; Array.prototype.forEach.call(slots.children, function (x) { x.setAttribute("aria-pressed", "false"); });
+            setGuests(2); $("#fOcc").selectedIndex = 0; $("#fReq").value = "";
+            clearSel();
+            map.scrollIntoView({ behavior: smooth(), block: "center" });
+          });
+
+          /* ----- last booking ----- */
+          function showLast(b) { if (b && b.code) $("#xLast").textContent = "آخرین رزرو شما: " + b.code + " · " + b.table + " · " + b.time; }
+          try { showLast(JSON.parse(localStorage.getItem("newspark:lastBooking") || "null")); } catch (e) {}
+
+          /* ----- submit ----- */
+          var btn = $("#fSubmit");
+          btn.addEventListener("click", function () {
+            var first = null;
+            function fail(id, wrap, msg, focusEl) { setErr(id, wrap, msg); if (!first) first = focusEl; }
+            ["eTable", "eDate", "eTime", "eName", "ePhone"].forEach(function (id) { $("#" + id).textContent = ""; });
+            ["xPicked", "wDate", "wTime", "wName", "wPhone"].forEach(function (id) { $("#" + id).classList.remove("x-bad"); });
+
+            if (!sel) fail("eTable", "xPicked", "لطفاً روی نقشه یک میز آزاد یا لژ VIP انتخاب کنید.", map);
+            else if (guests > sel.seats) fail("eTable", "xPicked", "ظرفیت این میز کافی نیست؛ یکی از میزهای پررنگ را انتخاب کنید.", map);
+            if (!dIn.value) fail("eDate", "wDate", "لطفاً تاریخ را انتخاب کنید.", dIn);
+            else if (dIn.value < today) fail("eDate", "wDate", "تاریخ نمی‌تواند پیش از امروز باشد.", dIn);
+            if (!slot) fail("eTime", "wTime", "لطفاً ساعت را انتخاب کنید.", slots.firstChild);
+            var name = $("#fName").value.trim();
+            if (name.length < 2) fail("eName", "wName", "لطفاً نام خود را بنویسید.", $("#fName"));
+            var phone = toEn($("#fPhone").value).replace(/[\s\-()]/g, "").replace(/^\+98/, "0").replace(/^0098/, "0");
+            if (!/^09\d{9}$/.test(phone)) fail("ePhone", "wPhone", "شماره‌ی موبایل باید ۱۱ رقم و با ۰۹ شروع شود.", $("#fPhone"));
+
+            if (first) {
+              var target = first === map ? map : first;
+              target.scrollIntoView({ behavior: smooth(), block: "center" });
+              if (first !== map) setTimeout(function () { try { first.focus({ preventScroll: true }); } catch (e) {} }, reduce ? 0 : 450);
+              return;
+            }
+
+            btn.disabled = true; btn.textContent = "در حال ثبت…";
+            setTimeout(function () {
+              try {
+                var ms = window.NS && window.NS.menuSel;
+                var b = {
+                  code: "NS-" + fa(1000 + Math.floor(Math.random() * 9000)),
+                  table: sel.name, tableId: sel.id, date: dIn.value, dateLabel: niceDate(dIn.value), time: slot, guests: guests,
+                  occ: $("#fOcc").value || "بدون مناسبت", name: name, phone: phone, req: $("#fReq").value.slice(0, 300),
+                  menu: ms && ms.names ? ms.names.join("، ") : "",
+                };
+                try { localStorage.setItem("newspark:lastBooking", JSON.stringify(b)); } catch (e) {}
+                sel.kind = "booked";
+                var done = sel; sel = null; paint(done); clearSel();
+                showLast(b);
+                openTk(b);
+              } finally {
+                btn.disabled = false; btn.textContent = "تأیید رزرو";
+              }
+            }, 500);
+          });
+
+          /* ----- every booking link scrolls to this section ----- */
+          var section = document.getElementById("booking");
+          Array.prototype.forEach.call(document.querySelectorAll('a[href="#booking"]'), function (a) {
+            a.addEventListener("click", function (e) {
+              e.preventDefault();
+              var top = section.getBoundingClientRect().top + window.pageYOffset - 10;
+              window.scrollTo({ top: Math.max(0, top), behavior: smooth() });
+              try { history.replaceState(null, "", "#booking"); } catch (err) {}
+            });
+          });
+        }
+        function safeInit() { try { initBooking(); } catch (e) { if (window.console) console.warn("booking init", e); } }
+        if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", safeInit);
+        else safeInit();
       })();
     </script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
