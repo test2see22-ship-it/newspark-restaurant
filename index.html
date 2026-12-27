@@ -63,7 +63,7 @@
       .grain, .embers { position: fixed; inset: 0; pointer-events: none; z-index: 4; }
       .grain {
         opacity: 0.4; mix-blend-mode: overlay;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+        background-image: url("grain.webp"); background-size: 160px 160px; transform: translateZ(0);
       }
       .embers canvas { width: 100%; height: 100%; display: block; }
 
@@ -564,6 +564,17 @@
         .hero__in { padding-block: calc(31svh + 40vw - 14px) 150px; }
       }
       @media (max-height: 940px) and (min-width: 641px) { .scroller { display: none; } }
+
+      /* performance: no visual change */
+      .is-off, .is-off *, .is-off *::before, .is-off *::after { animation-play-state: paused !important; }
+      .pre.gone { display: none !important; }
+      .x-ring3 { will-change: transform; backface-visibility: hidden; }
+      .x-float, .track, .x-hot::after { will-change: transform; }
+      .embers { contain: strict; }
+      /* glass panels sit on the dark page: same look without live backdrop blur (the costliest effect while scrolling) */
+      .glass:not(.chat):not(.toast):not(.modal__card):not(.x-tk__card):not(.mapc__label) { backdrop-filter: none; -webkit-backdrop-filter: none;
+        background: linear-gradient(160deg, rgba(255,255,255,0.075), rgba(255,255,255,0.02)), rgba(9,9,13,0.55); }
+      @media (pointer: coarse) { .cursor { display: none; } }
 </style>
   </head>
   <body>
@@ -939,7 +950,7 @@
 
         /* preloader */
         var t0 = Date.now();
-        function hidePre() { $("#pre").classList.add("done"); }
+        function hidePre() { var pe = $("#pre"); pe.classList.add("done"); setTimeout(function () { pe.classList.add("gone"); }, 900); }
         window.addEventListener("load", function () { setTimeout(hidePre, Math.max(0, 900 - (Date.now() - t0))); });
         setTimeout(hidePre, 2000);
 
@@ -1003,7 +1014,8 @@
           var cur = $("#cursor"), cx = 0, cy = 0, tx = 0, ty = 0;
           window.addEventListener("pointermove", function (e) { tx = e.clientX; ty = e.clientY; cur.style.opacity = 1; });
           document.addEventListener("pointerleave", function () { cur.style.opacity = 0; });
-          (function loop() { cx += (tx - cx) * 0.18; cy += (ty - cy) * 0.18; cur.style.transform = "translate(" + cx + "px," + cy + "px)"; requestAnimationFrame(loop); })();
+          var curRun = false; function loop() { cx += (tx - cx) * 0.18; cy += (ty - cy) * 0.18; cur.style.transform = "translate(" + cx + "px," + cy + "px)"; if (Math.abs(tx - cx) + Math.abs(ty - cy) > 0.5) requestAnimationFrame(loop); else curRun = false; }
+          window.addEventListener("pointermove", function () { if (!curRun) { curRun = true; requestAnimationFrame(loop); } }, { passive: true });
           $$(".btn").forEach(function (b) {
             b.addEventListener("pointermove", function (e) {
               var r = b.getBoundingClientRect();
@@ -1756,5 +1768,6 @@
       })();
     </script>
   <script>(function(){try{var f=document.querySelector('.fab'),b=document.getElementById('booking');if(!f||!b||!('IntersectionObserver' in window))return;new IntersectionObserver(function(e){f.classList.toggle('is-hidden',e[0].isIntersecting)},{threshold:0.05}).observe(b);}catch(e){}})();</script>
+<script>(function(){try{if(!('IntersectionObserver' in window))return;var io=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle('is-off',!e.isIntersecting);});},{rootMargin:'150px 0px'});document.querySelectorAll('main > section, .foot').forEach(function(s){io.observe(s);});}catch(e){}})();</script>
 </body>
 </html>
