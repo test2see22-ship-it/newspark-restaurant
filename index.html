@@ -12,6 +12,7 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2307070a'/%3E%3Cpath d='M16 3l3 10 10 3-10 3-3 10-3-10-10-3 10-3z' fill='%23e9c67f'/%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer-umd.min.js" defer></script>
     <style>
       :root {
         --bg: #07070a;
@@ -154,8 +155,37 @@
 
       /* hero */
       .hero { position: relative; min-height: 100svh; display: grid; align-items: center; overflow: hidden; }
-      .hero__canvas { position: absolute; inset: 0; z-index: 0; }
-      .hero__canvas canvas { width: 100% !important; height: 100% !important; display: block; }
+      .hero__canvas { position: absolute; inset: 0; z-index: 0; overflow: hidden;
+        --x-halo: rgba(212,175,106,0.42); --x-ring-c: #22e1ff; --x-ring-m: #ff3fb4; --x-ring-g: #f3d9a0; }
+      .hero__canvas.is-night { --x-halo: rgba(34,225,255,0.34); --x-ring-g: #9ff3ff; }
+      .x-halo { position: absolute; left: 50%; top: 50%; width: min(130vw, 1100px); aspect-ratio: 3 / 2; translate: -50% -50%;
+        background: radial-gradient(closest-side, var(--x-halo), transparent 72%); transition: background 0.8s var(--ease); pointer-events: none; }
+      .x-embers { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+      .x-hstage { position: absolute; left: 50%; top: 50%; width: min(78vw, 620px); aspect-ratio: 1; margin: calc(min(78vw, 620px) / -2) 0 0 calc(min(78vw, 620px) / -2);
+        perspective: 1100px; will-change: transform; }
+      @media (max-width: 640px) { .x-hstage { width: 88vw; margin: -44vw 0 0 -44vw; } }
+      .x-rings { position: absolute; inset: -6%; transform-style: preserve-3d; pointer-events: none; }
+      .x-ring3 { position: absolute; border-radius: 50%; --tx: 70deg; --ty: 0deg;
+        transform: rotateX(var(--tx)) rotateY(var(--ty)); animation: x-spin 36s linear infinite;
+        -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+        mask: radial-gradient(closest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); }
+      .x-ring3--c { inset: 4%; --tx: 72deg; background: conic-gradient(from 0deg, transparent, var(--x-ring-c) 30%, transparent 55%, var(--x-ring-c) 85%, transparent); filter: drop-shadow(0 0 6px var(--x-ring-c)); }
+      .x-ring3--m { inset: -4%; --tx: 76deg; --ty: 18deg; background: conic-gradient(from 90deg, transparent, var(--x-ring-m) 35%, transparent 60%, var(--x-ring-m) 90%, transparent); filter: drop-shadow(0 0 6px var(--x-ring-m)); animation-duration: 48s; animation-direction: reverse; }
+      .x-ring3--g { inset: 13%; --tx: 66deg; --ty: -16deg; background: conic-gradient(from 200deg, transparent, var(--x-ring-g) 40%, transparent 70%, var(--x-ring-g)); filter: drop-shadow(0 0 5px var(--x-ring-g)); animation-duration: 28s; opacity: 0.8; }
+      @keyframes x-spin { from { transform: rotateX(var(--tx)) rotateY(var(--ty)) rotateZ(0deg); } to { transform: rotateX(var(--tx)) rotateY(var(--ty)) rotateZ(360deg); } }
+      .x-float { position: absolute; inset: 0; animation: x-bob 7s ease-in-out infinite; }
+      @keyframes x-bob { 0%, 100% { transform: translateY(10px); } 50% { transform: translateY(-10px); } }
+      .x-hero-fb { position: absolute; inset: 10%; width: 80%; height: 80%; object-fit: contain; pointer-events: none;
+        filter: drop-shadow(0 40px 60px rgba(0,0,0,0.7)); transition: opacity 0.8s var(--ease); }
+      .x-hero-mv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: transparent;
+        --poster-color: transparent; --progress-bar-height: 0px; opacity: 0; transition: opacity 0.8s var(--ease); }
+      .x-hero-mv:focus-visible { outline: none; }
+      .x-hstage.is-ready .x-hero-mv { opacity: 1; }
+      .x-hstage.is-ready .x-hero-fb { opacity: 0; }
+      .x-hstage.is-fallback .x-hero-mv { display: none; }
+      .hero__in { pointer-events: none; }
+      model-viewer { direction: ltr; }
+      .hero__in a, .hero__in button { pointer-events: auto; }
       .hero::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
         background: radial-gradient(90% 60% at 50% 40%, transparent, rgba(7,7,10,0.72) 78%),
           linear-gradient(to top, var(--bg), transparent 42%); }
@@ -167,9 +197,6 @@
       .hero__sub { margin-top: 10px; font-size: clamp(15px, 3.6vw, 24px); color: var(--ink); font-weight: 400; }
       .hero__tag { color: var(--gold-1); letter-spacing: 0.4em; font-size: 11px; font-weight: 600; }
       .hero__btns { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 30px; }
-      .hero__fallback { position: absolute; inset: 0; display: none; place-items: center; z-index: 0; }
-      .hero__fallback img { width: min(72vw, 620px); animation: float 7s ease-in-out infinite; filter: drop-shadow(0 40px 60px rgba(0,0,0,0.7)); }
-      .no-webgl .hero__fallback { display: grid; }
       @keyframes float { 50% { transform: translateY(-22px) rotate(-1.5deg); } }
       .scroller { position: absolute; z-index: 2; bottom: 18px; inset-inline: 0; display: grid; justify-items: center; gap: 8px;
         color: var(--ink-2); font-size: 11px; letter-spacing: 0.3em; }
@@ -226,7 +253,33 @@
       .viewer { position: relative; border-radius: 18px; overflow: hidden; min-height: 260px; height: clamp(260px, 42svh, 420px);
         background: radial-gradient(70% 70% at 50% 45%, rgba(212,175,106,0.16), transparent 72%), #0a0a0f; touch-action: none; cursor: grab; }
       .viewer canvas { width: 100%; height: 100%; display: block; }
-      .viewer__hint { position: absolute; inset-inline: 0; bottom: 8px; text-align: center; font-size: 11px; color: var(--ink-2); }
+      .viewer__hint { position: absolute; inset-inline: 0; bottom: 8px; text-align: center; font-size: 11px; color: var(--ink-2); z-index: 2; pointer-events: none; }
+      /* real 3D viewer (model-viewer) */
+      .viewer.x-viewer { height: 360px; min-height: 0; }
+      @media (min-width: 880px) { .viewer.x-viewer { height: clamp(460px, 62svh, 520px); } }
+      .viewer.x-3d { touch-action: pan-y; cursor: auto; }
+      .x-mv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: transparent; --poster-color: transparent; --progress-bar-height: 0px; }
+      .x-mv[hidden], .x-viewer:not(.x-3d) .x-mv { display: none !important; }
+      .x-mv:focus-visible { outline: 2px solid var(--gold-1); outline-offset: -2px; }
+      .x-load { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; pointer-events: none; transition: opacity 0.5s var(--ease); }
+      .x-load[hidden] { display: none; }
+      .x-load.is-done { opacity: 0; }
+      .x-load img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 8%; opacity: 0.55; filter: blur(1px) drop-shadow(0 30px 30px rgba(0,0,0,.7)); }
+      .x-ring { position: relative; width: 74px; height: 74px; display: grid; place-items: center; }
+      .x-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); filter: drop-shadow(0 0 8px var(--glow)); }
+      .x-ring circle { fill: none; stroke-width: 4; }
+      .x-ring .x-ring__bg { stroke: rgba(212,175,106,0.18); }
+      .x-ring .x-ring__fg { stroke: var(--gold-1); stroke-linecap: round; stroke-dasharray: 201; stroke-dashoffset: 201; transition: stroke-dashoffset 0.25s linear; }
+      .x-ring b { font-size: 13px; color: var(--gold-2); font-weight: 600; }
+      .x-badge3d { position: absolute; top: 10px; inset-inline-start: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 5px;
+        padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--gold-2); background: rgba(10,10,14,0.72);
+        border: 1px solid var(--line); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+      .x-badge3d svg { width: 14px; height: 14px; }
+      .x-armodel { position: absolute; top: 50%; left: 50%; width: min(80vw, 460px); height: min(80vw, 460px); max-height: 62svh; translate: -50% -50%; }
+      .x-armodel[hidden] { display: none; }
+      .x-armodel .x-mv { position: absolute; inset: 0; }
+      .x-armove { position: absolute; bottom: -6px; left: 50%; translate: -50% 100%; min-height: 44px; padding: 0 16px; border-radius: 999px;
+        border: 1px solid var(--line); background: rgba(10,10,14,0.75); color: var(--gold-2); font-size: 12px; touch-action: none; cursor: grab; white-space: nowrap; }
       .close { position: absolute; top: 10px; inset-inline-end: 10px; z-index: 3; width: 44px; height: 44px; border-radius: 50%;
         border: 1px solid var(--line); background: rgba(10,10,14,0.8); cursor: pointer; font-size: 18px; line-height: 1; }
       .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
@@ -331,7 +384,7 @@
       input[type="date"].input { color-scheme: dark; direction: rtl; }
       input[type="date"].input::-webkit-calendar-picker-indicator { filter: invert(0.8) sepia(1) saturate(3) hue-rotate(5deg); cursor: pointer; }
       .x-row2 { display: grid; gap: 16px; }
-      @media (min-width: 560px) { .x-row2 { grid-template-columns: 1fr 1fr; } }
+      @media (min-width: 560px) { .x-row2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
       .x-err { color: #ff9a9a; font-size: 13px; margin-top: 6px; }
       .x-err:empty { display: none; }
       .x-bad .input, .x-bad .slots, .x-bad.x-picked { border-color: rgba(255,120,120,0.7); }
@@ -353,7 +406,12 @@
       .x-tk dt { color: var(--ink-2); } .x-tk dd { margin: 0; }
       .x-tk__btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
       .x-tk__btns .btn { flex: 1 1 140px; }
-      .form { padding: clamp(18px, 3vw, 26px); display: grid; gap: 16px; }
+      .form { padding: clamp(18px, 3vw, 26px); display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); min-width: 0; width: 100%; max-width: 100%; overflow: hidden; }
+      .form > *, .form .field, .x-row2 > * { min-width: 0; max-width: 100%; }
+      .form .slots { width: 100%; max-width: 100%; -webkit-overflow-scrolling: touch; }
+      .form .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); overflow: visible; }
+      .form .slots .chip { justify-content: center; padding: 0 6px; width: 100%; }
+      .form .input { max-width: 100%; display: block; }
       .field label, .field > span { display: block; font-size: 13px; color: var(--ink-2); margin-bottom: 8px; }
       .input { width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,0.04); }
       select.input { appearance: none; -webkit-appearance: none; }
@@ -456,7 +514,7 @@
 
       /* floating */
       .fab { position: fixed; z-index: 29; inset-inline-start: 16px; bottom: 98px; display: none; }
-      @media (max-width: 979px) { .fab { display: inline-flex; } }
+      @media (max-width: 979px) { .fab { display: inline-flex; transition: opacity .3s, transform .3s; } .fab.is-hidden { opacity: 0; transform: translateY(20px); pointer-events: none; } }
       .concierge { position: fixed; z-index: 31; inset-inline-end: 16px; bottom: 98px; }
       @media (min-width: 980px) { .concierge { bottom: 24px; } }
       .bubble { width: 56px; height: 56px; border-radius: 50%; border: 1px solid var(--line); cursor: pointer; display: grid; place-items: center;
@@ -496,7 +554,17 @@
         .track { animation: none; overflow-x: auto; }
         .marquee { overflow-x: auto; }
       }
-    </style>
+          /* hero layout: 3D dish above the title */
+      .hero { align-items: start; }
+      .x-hstage { top: 32%; width: min(42vw, 420px); margin: calc(min(42vw, 420px) / -2) 0 0 calc(min(42vw, 420px) / -2); }
+      .hero__in { padding-block: calc(32svh + min(21vw, 210px) - 20px) 110px; }
+      .hero h1 { font-size: clamp(44px, 12vw, 116px); }
+      @media (max-width: 640px) {
+        .x-hstage { top: 31%; width: 80vw; margin: -40vw 0 0 -40vw; }
+        .hero__in { padding-block: calc(31svh + 40vw - 14px) 150px; }
+      }
+      @media (max-height: 940px) and (min-width: 641px) { .scroller { display: none; } }
+</style>
   </head>
   <body>
     <div class="pre" id="pre" role="status" aria-label="در حال بارگذاری">
@@ -527,8 +595,17 @@
 
     <main id="top">
       <section class="hero" id="hero">
-        <div class="hero__canvas" id="heroCanvas" aria-hidden="true"></div>
-        <div class="hero__fallback" aria-hidden="true"><img src="dish_wagyu.webp" alt="" /></div>
+        <div class="hero__canvas" id="heroCanvas">
+          <div class="x-halo" aria-hidden="true"></div>
+          <canvas class="x-embers" id="heroEmbers" aria-hidden="true"></canvas>
+          <div class="x-hstage" id="heroStage">
+            <div class="x-rings" aria-hidden="true"><i class="x-ring3 x-ring3--m"></i><i class="x-ring3 x-ring3--c"></i><i class="x-ring3 x-ring3--g"></i></div>
+            <div class="x-float">
+              <template id="heroMvTpl"><model-viewer dir="ltr" class="x-hero-mv" id="heroMv" src="dish_wagyu.glb" alt="مدل سه‌بعدی استیک واگیو" loading="eager" reveal="auto" camera-controls disable-zoom disable-pan touch-action="pan-y" auto-rotate auto-rotate-delay="0" rotation-per-second="18deg" camera-orbit="20deg 62deg auto" interaction-prompt="none" exposure="1.4" environment-image="neutral" shadow-intensity="1.2"><div slot="progress-bar"></div></model-viewer></template>
+              <img class="x-hero-fb" src="dish_wagyu.webp" alt="" aria-hidden="true" />
+            </div>
+          </div>
+        </div>
         <div class="wrap hero__in">
           <p class="hero__tag rv in">FINE DINING · TEHRAN</p>
           <h1>نیو اسپارک</h1>
@@ -688,6 +765,7 @@
           <div class="gal rv" data-d="2" id="gal">
             <button type="button" class="wide"><img src="interior.webp" alt="تالار اصلی نیو اسپارک" loading="lazy" /></button>
             <button type="button" class="tall"><img src="chef.webp" alt="سرآشپز هنگام چیدن بشقاب" loading="lazy" /></button>
+            <button type="button" class="cut wide tall"><img data-key="cake" src="dish_cake.webp" alt="کیک شکلات و توت‌فرنگی" /></button>
             <button type="button" class="cut"><img data-key="wagyu" src="dish_wagyu.webp" alt="استیک واگیو با ورق طلا" /></button>
             <button type="button" class="cut"><img data-key="seabass" src="dish_seabass.webp" alt="ماهی سی‌باس زعفرانی" /></button>
             <button type="button" class="cut"><img data-key="persian" src="dish_persian.webp" alt="ماهیچه با برنج زعفرانی" /></button>
@@ -788,7 +866,18 @@
         <button class="close" type="button" data-close aria-label="بستن">✕</button>
         <div class="modal__grid">
           <div>
-            <div class="viewer" id="dishViewer"><p class="viewer__hint">برای چرخاندن بکشید · برای بزرگ‌نمایی پینچ کنید</p></div>
+            <div class="viewer x-viewer" id="dishViewer">
+              <template id="xMvTpl">
+              <model-viewer dir="ltr" class="x-mv" data-model="dish_wagyu.glb" src="dish_wagyu.glb" alt="مدل سه‌بعدی استیک واگیو" hidden loading="lazy" reveal="auto" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="0" rotation-per-second="20deg" interaction-prompt="auto" camera-orbit="20deg 60deg auto" min-camera-orbit="auto 15deg auto" max-camera-orbit="auto 85deg auto" exposure="1.35" environment-image="neutral" shadow-intensity="1.2" shadow-softness="0.8" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto"><div slot="progress-bar"></div><div slot="ar-button"></div></model-viewer>
+              <model-viewer dir="ltr" class="x-mv" data-model="dish_seabass.glb" src="dish_seabass.glb" alt="مدل سه‌بعدی ماهی سی‌باس" hidden loading="lazy" reveal="auto" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="0" rotation-per-second="20deg" interaction-prompt="auto" camera-orbit="20deg 60deg auto" min-camera-orbit="auto 15deg auto" max-camera-orbit="auto 85deg auto" exposure="1.35" environment-image="neutral" shadow-intensity="1.2" shadow-softness="0.8" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto"><div slot="progress-bar"></div><div slot="ar-button"></div></model-viewer>
+              <model-viewer dir="ltr" class="x-mv" data-model="dish_persian.glb" src="dish_persian.glb" alt="مدل سه‌بعدی ماهیچه با برنج زعفرانی" hidden loading="lazy" reveal="auto" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="0" rotation-per-second="20deg" interaction-prompt="auto" camera-orbit="20deg 60deg auto" min-camera-orbit="auto 15deg auto" max-camera-orbit="auto 85deg auto" exposure="1.35" environment-image="neutral" shadow-intensity="1.2" shadow-softness="0.8" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto"><div slot="progress-bar"></div><div slot="ar-button"></div></model-viewer>
+              <model-viewer dir="ltr" class="x-mv" data-model="dish_dessert.glb" src="dish_dessert.glb" alt="مدل سه‌بعدی کیک شکلات و توت‌فرنگی" hidden loading="lazy" reveal="auto" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="0" rotation-per-second="20deg" interaction-prompt="auto" camera-orbit="20deg 60deg auto" min-camera-orbit="auto 15deg auto" max-camera-orbit="auto 85deg auto" exposure="1.35" environment-image="neutral" shadow-intensity="1.2" shadow-softness="0.8" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto"><div slot="progress-bar"></div><div slot="ar-button"></div></model-viewer>
+              </template>
+              <div class="x-load" id="xLoad" hidden aria-hidden="true">
+                <div class="x-ring"><svg viewBox="0 0 74 74"><circle class="x-ring__bg" cx="37" cy="37" r="32" /><circle class="x-ring__fg" id="xRing" cx="37" cy="37" r="32" /></svg><b class="num" id="xPct">۰٪</b></div>
+              </div>
+              <p class="viewer__hint">بکشید تا بچرخد · دو انگشت برای زوم</p>
+            </div>
           </div>
           <div>
             <span class="eyebrow" id="dmCat">امضای سرآشپز</span>
@@ -812,6 +901,7 @@
     <div class="ar" id="ar" role="dialog" aria-modal="true" aria-label="پیش‌نمایش واقعیت افزوده">
       <video id="arVideo" playsinline muted autoplay></video>
       <img class="ar__dish" id="arDish" src="dish_wagyu.webp" alt="بشقاب روی میز شما" />
+      <div class="x-armodel" id="arModel" hidden><button class="x-armove" type="button" id="arMove">✥ بکشید تا جابه‌جا شود</button></div>
       <p class="ar__msg" id="arMsg" hidden>برای نمایش بشقاب روی میزتان، به دوربین دسترسی لازم است. لطفاً اجازه‌ی دوربین را فعال کنید یا از مرورگر دیگری امتحان کنید.</p>
       <div class="ar__bar">
         <button class="btn" type="button" id="arReset">بازنشانی</button>
@@ -948,21 +1038,21 @@
         /* ---------- dishes ---------- */
         var CAT = { starter: "پیش‌غذا", signature: "امضای سرآشپز", persian: "ایرانی مدرن", dessert: "دسر" };
         var DISHES = (NS.DISHES = [
-          { id: "wagyu", img: "wagyu", cats: ["signature"], type: "meat", name: "استیک واگیو با ورق طلا", desc: "واگیو A5، سس ترافل، سبزیجات مینیاتوری", price: 2850000, kcal: 650,
+          { id: "wagyu", img: "wagyu", model: "dish_wagyu.glb", cats: ["signature"], type: "meat", name: "استیک واگیو با ورق طلا", desc: "واگیو A5، سس ترافل، سبزیجات مینیاتوری", price: 2850000, kcal: 650,
             ing: ["واگیو A5", "ورق طلای خوراکی", "سس ترافل سیاه", "هویج و تربچه‌ی مینیاتوری"], alg: ["لبنیات", "سولفیت"], note: "واگیو را فقط مدیوم‌رر سرو می‌کنیم تا چربی مرمری‌اش روی زبان آب شود." },
-          { id: "seabass", img: "seabass", cats: ["starter", "signature"], type: "fish", name: "ماهی سی‌باس زعفرانی", desc: "پوست ترد، سس کره‌ی زعفران، خاویار", price: 1980000, kcal: 420,
+          { id: "seabass", img: "seabass", model: "dish_seabass.glb", cats: ["starter", "signature"], type: "fish", name: "ماهی سی‌باس زعفرانی", desc: "پوست ترد، سس کره‌ی زعفران، خاویار", price: 1980000, kcal: 420,
             ing: ["سی‌باس تازه", "کره‌ی زعفرانی", "خاویار", "میکروگرین"], alg: ["ماهی", "لبنیات"], note: "پوست ماهی را روی سنگ داغ ترد می‌کنیم و سس را کنار میز می‌ریزیم." },
-          { id: "persian", img: "persian", cats: ["persian"], type: "meat", name: "ماهیچه با برنج زعفرانی", desc: "برنج زعفرانی، زرشک و پسته، گلیز انار", price: 1650000, kcal: 780,
+          { id: "persian", img: "persian", model: "dish_persian.glb", cats: ["persian"], type: "meat", name: "ماهیچه با برنج زعفرانی", desc: "برنج زعفرانی، زرشک و پسته، گلیز انار", price: 1650000, kcal: 780,
             ing: ["ماهیچه‌ی گوسفندی", "برنج زعفرانی", "زرشک و پسته", "گلیز انار"], alg: ["آجیل"], note: "دوازده ساعت پخت آرام؛ همان طعم خانه، با زبان امروز." },
-          { id: "dessert", img: "dessert", cats: ["dessert"], type: "sweet", name: "گنبد شکلات با طلا", desc: "شکلات تلخ، تمشک، کرم زعفران، پسته", price: 980000, kcal: 510,
-            ing: ["شکلات تلخ ۷۰٪", "تمشک", "کرم زعفران", "پسته"], alg: ["لبنیات", "تخم‌مرغ", "آجیل", "گلوتن"], note: "سس داغ را روی گنبد بریزید و ذوب‌شدنش را تماشا کنید." },
-          { id: "carpaccio", img: "wagyu", cats: ["starter"], type: "meat", name: "کارپاچیوی واگیو", desc: "ورقه‌های نازک واگیو، روغن ترافل، پارمزان", price: 1450000, kcal: 320,
+          { id: "dessert", img: "cake", model: "dish_dessert.glb", cats: ["dessert"], type: "sweet", name: "کیک شکلات و توت‌فرنگی", desc: "کیک شکلات تلخ، توت‌فرنگی تازه، کرم زعفران", price: 980000, kcal: 510,
+            ing: ["شکلات تلخ ۷۰٪", "توت‌فرنگی تازه", "کرم زعفران"], alg: ["لبنیات", "تخم‌مرغ", "گلوتن"], note: "لایه‌های شکلات تلخ با توت‌فرنگی همان روز؛ کرم زعفران را کنار میز می‌ریزیم." },
+          { id: "carpaccio", img: "wagyu", model: "dish_wagyu.glb", cats: ["starter"], type: "meat", name: "کارپاچیوی واگیو", desc: "ورقه‌های نازک واگیو، روغن ترافل، پارمزان", price: 1450000, kcal: 320,
             ing: ["واگیو", "روغن ترافل", "پارمزان", "کبر"], alg: ["لبنیات"], note: "ورقه‌ها را آن‌قدر نازک می‌بریم که نور از آن‌ها رد شود." },
-          { id: "tartare", img: "seabass", cats: ["starter"], type: "fish", name: "تارتار سی‌باس", desc: "سی‌باس خام، لیموعمانی، آووکادو", price: 1250000, kcal: 260,
+          { id: "tartare", img: "seabass", model: "dish_seabass.glb", cats: ["starter"], type: "fish", name: "تارتار سی‌باس", desc: "سی‌باس خام، لیموعمانی، آووکادو", price: 1250000, kcal: 260,
             ing: ["سی‌باس", "لیموعمانی", "آووکادو", "روغن شوید"], alg: ["ماهی"], note: "لیموعمانی ترشی اصیل ایرانی را به تارتار می‌آورد." },
-          { id: "fesenjan", img: "persian", cats: ["persian"], type: "meat", name: "فسنجان مدرن", desc: "مرغ دودی، کرم گردو، رب انار", price: 1380000, kcal: 690,
+          { id: "fesenjan", img: "persian", model: "dish_persian.glb", cats: ["persian"], type: "meat", name: "فسنجان مدرن", desc: "مرغ دودی، کرم گردو، رب انار", price: 1380000, kcal: 690,
             ing: ["مرغ دودی", "کرم گردو", "رب انار", "برنج زعفرانی"], alg: ["آجیل"], note: "فسنجان مادربزرگ، در قالبی که با چاقو و چنگال روایت می‌شود." },
-          { id: "souffle", img: "dessert", cats: ["dessert"], type: "sweet", name: "سوفله‌ی زعفران", desc: "سوفله‌ی گرم، بستنی گل‌سرخ، پولک", price: 860000, kcal: 430,
+          { id: "souffle", img: "dessert", model: "dish_dessert.glb", cats: ["dessert"], type: "sweet", name: "سوفله‌ی زعفران", desc: "سوفله‌ی گرم، بستنی گل‌سرخ، پولک", price: 860000, kcal: 430,
             ing: ["زعفران", "تخم‌مرغ", "بستنی گل‌سرخ", "پولک"], alg: ["لبنیات", "تخم‌مرغ", "گلوتن"], note: "بیست دقیقه انتظار، برای سه دقیقه‌ی بی‌نقص." },
         ]);
         NS.poolImg = function (key) { return $('#gal img[data-key="' + key + '"]'); };
@@ -970,10 +1060,18 @@
         function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
         NS.el = el; NS.cloneImg = cloneImg;
 
+        function badge3d() {
+          var s = el("span", "x-badge3d"), NSV = "http://www.w3.org/2000/svg", svg = document.createElementNS(NSV, "svg");
+          svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("fill", "none"); svg.setAttribute("stroke", "currentColor"); svg.setAttribute("stroke-width", "1.8"); svg.setAttribute("aria-hidden", "true");
+          ["M12 2.5l8.5 4.75v9.5L12 21.5l-8.5-4.75v-9.5z", "M3.5 7.25L12 12l8.5-4.75", "M12 12v9.5"].forEach(function (dd) { var p = document.createElementNS(NSV, "path"); p.setAttribute("d", dd); p.setAttribute("stroke-linejoin", "round"); svg.appendChild(p); });
+          s.appendChild(svg); s.appendChild(document.createTextNode("۳D")); s.setAttribute("title", "نمایش سه‌بعدی");
+          return s;
+        }
         var grid = $("#dishes");
         DISHES.forEach(function (d) {
           var b = el("button", "dish glass rv"); b.type = "button"; b.dataset.cats = d.cats.join(" ");
           var im = el("div", "dish__img"); im.appendChild(cloneImg(d.img, d.name)); b.appendChild(im);
+          im.appendChild(badge3d());
           b.appendChild(el("p", "tagline", d.cats.map(function (c) { return CAT[c]; }).join(" · ")));
           b.appendChild(el("h3", null, d.name)); b.appendChild(el("p", null, d.desc));
           var row = el("div", "dish__row"); row.appendChild(el("span", "price num", money(d.price))); row.appendChild(el("span", "kcal num", fa(d.kcal) + " کیلوکالری")); b.appendChild(row);
@@ -1024,11 +1122,47 @@
           if ($("#ar").classList.contains("open")) closeAR(); else if ($("#lb").classList.contains("open")) NS.closeLb(); else if (modal.classList.contains("open")) closeDish();
         });
 
-        /* 360 viewer: three.js when available, CSS 3D otherwise */
+        /* 360 viewer: real 3D models with model-viewer, CSS 3D image otherwise */
         NS.viewer = (function () {
           var box = $("#dishViewer"), rotY = 0, rotX = 0.15, zoom = 1, vel = 0.004, dragging = false, raf = null, api = null, cssImg = null;
           var pts = {}, pinch0 = 0, zoom0 = 1, lastX = 0, lastY = 0;
+          (function () {
+            var tpl = $("#xMvTpl"), ok = false;
+            try {
+              var o = { failIfMajorPerformanceCaveat: true }, c = document.createElement("canvas"), g = c.getContext("webgl2", o) || c.getContext("webgl", o);
+              ok = !!g; if (g && g.getExtension("WEBGL_lose_context")) g.getExtension("WEBGL_lose_context").loseContext();
+            } catch (err) { ok = false; }
+            if (ok && tpl && tpl.content) box.insertBefore(document.importNode(tpl.content, true), tpl);
+          })();
+          var mvs = $$(".x-mv", box), loadEl = $("#xLoad"), ring = $("#xRing"), pctEl = $("#xPct"), poster = null, active = null, cur = null, hideT = null;
+          function has3D() { return !!(window.customElements && window.customElements.get("model-viewer")); }
+          function setPct(p) { p = Math.max(0, Math.min(1, p || 0)); ring.style.strokeDashoffset = (201 * (1 - p)).toFixed(1); pctEl.textContent = fa(Math.round(p * 100)) + "٪"; }
+          function showLoader(d) {
+            clearTimeout(hideT);
+            if (poster) poster.remove();
+            poster = cloneImg(d.img, ""); poster.loading = "eager"; loadEl.prepend(poster);
+            loadEl.classList.remove("is-done"); loadEl.hidden = false; setPct(0);
+          }
+          function hideLoader() { loadEl.classList.add("is-done"); clearTimeout(hideT); hideT = setTimeout(function () { loadEl.hidden = true; }, 500); }
+          function useCss(d) {
+            box.classList.remove("x-3d"); hideLoader();
+            if (!cssImg) { var w = el("div"); w.style.cssText = "position:absolute;inset:0;display:grid;place-items:center;perspective:900px"; cssImg = el("img"); cssImg.alt = ""; cssImg.style.cssText = "width:78%;transform-style:preserve-3d;filter:drop-shadow(0 30px 30px rgba(0,0,0,.7))"; w.appendChild(cssImg); box.prepend(w); cssImg._w = w; }
+            cssImg.src = NS.poolImg(d.img).src;
+            cancelAnimationFrame(raf); tick();
+          }
+          function dropCss() { if (cssImg && cssImg._w) cssImg._w.remove(); cssImg = null; cancelAnimationFrame(raf); raf = null; }
+          mvs.forEach(function (m) {
+            m.addEventListener("progress", function (e) { if (m === active && e.detail) setPct(e.detail.totalProgress); });
+            m.addEventListener("load", function () { m._ok = true; if (m === active) { setPct(1); hideLoader(); } });
+            m.addEventListener("error", function () { m._bad = true; if (m === active && cur && m.parentNode === box) useCss(cur); });
+            var resume = null;
+            m.addEventListener("pointerdown", function () { clearTimeout(resume); m.removeAttribute("auto-rotate"); });
+            ["pointerup", "pointercancel"].forEach(function (ev) {
+              m.addEventListener(ev, function () { clearTimeout(resume); if (!reduce) resume = setTimeout(function () { m.setAttribute("auto-rotate", ""); }, 1500); });
+            });
+          });
           box.addEventListener("pointerdown", function (e) {
+            if (box.classList.contains("x-3d")) return;
             pts[e.pointerId] = e; box.setPointerCapture(e.pointerId);
             var ids = Object.keys(pts);
             if (ids.length === 2) { var a = pts[ids[0]], b = pts[ids[1]]; pinch0 = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); zoom0 = zoom; }
@@ -1043,63 +1177,82 @@
           });
           function up(e) { delete pts[e.pointerId]; if (!Object.keys(pts).length) { dragging = false; box.style.cursor = ""; } }
           box.addEventListener("pointerup", up); box.addEventListener("pointercancel", up);
-          box.addEventListener("wheel", function (e) { e.preventDefault(); zoom = Math.min(1.8, Math.max(0.6, zoom - e.deltaY * 0.001)); }, { passive: false });
+          box.addEventListener("wheel", function (e) { if (box.classList.contains("x-3d")) return; e.preventDefault(); zoom = Math.min(1.8, Math.max(0.6, zoom - e.deltaY * 0.001)); }, { passive: false });
 
           function tick() {
             if (!dragging) { rotY += reduce ? 0 : vel; vel += ((reduce ? 0 : 0.004) - vel) * 0.02; }
-            if (api) api.render(rotY, rotX, zoom);
-            else if (cssImg) cssImg.style.transform = "rotateX(" + (rotX * 40).toFixed(1) + "deg) rotateY(" + (rotY * 57.3).toFixed(1) + "deg) scale(" + zoom.toFixed(2) + ")";
+            if (cssImg) cssImg.style.transform = "rotateX(" + (rotX * 40).toFixed(1) + "deg) rotateY(" + (rotY * 57.3).toFixed(1) + "deg) scale(" + zoom.toFixed(2) + ")";
             raf = requestAnimationFrame(tick);
           }
           return {
-            open: function (d) {
-              rotY = 0; rotX = 0.15; zoom = 1; vel = 0.004;
-              var img = NS.poolImg(d.img);
-              if (NS.makeViewer && !api) { try { api = NS.makeViewer(box); } catch (err) { api = null; } }
-              if (api) { if (cssImg) { cssImg._w.remove(); cssImg = null; } api.setDish(img); }
-              else {
-                if (!cssImg) { var w = el("div"); w.style.cssText = "position:absolute;inset:0;display:grid;place-items:center;perspective:900px"; cssImg = el("img"); cssImg.alt = ""; cssImg.style.cssText = "width:78%;transform-style:preserve-3d;filter:drop-shadow(0 30px 30px rgba(0,0,0,.7))"; w.appendChild(cssImg); box.prepend(w); cssImg._w = w; }
-                cssImg.src = img.src;
+            open: function open(d) {
+              rotY = 0; rotX = 0.15; zoom = 1; vel = 0.004; cur = d;
+              var m = null;
+              mvs.forEach(function (x) { if (x.dataset.model === d.model) m = x; });
+              if (!has3D() || !m || m._bad) {
+                active = null; useCss(d);
+                if (!has3D() && window.customElements && m) window.customElements.whenDefined("model-viewer").then(function () { if (cur === d && modal.classList.contains("open")) open(d); });
+                return;
               }
-              cancelAnimationFrame(raf); tick();
+              dropCss(); box.classList.add("x-3d");
+              mvs.forEach(function (x) { x.hidden = x !== m; });
+              active = m;
+              m.setAttribute("loading", "eager");
+              if (reduce) m.removeAttribute("auto-rotate"); else m.setAttribute("auto-rotate", "");
+              try { m.cameraOrbit = "20deg 60deg auto"; m.fieldOfView = "auto"; if (m.resetTurntableRotation) m.resetTurntableRotation(); if (m.jumpCameraToGoal) m.jumpCameraToGoal(); } catch (err) {}
+              if (m._ok) { clearTimeout(hideT); loadEl.hidden = true; }
+              else { showLoader(d); if (m.dismissPoster) { try { m.dismissPoster(); } catch (err) {} } }
             },
             close: function () { cancelAnimationFrame(raf); raf = null; },
-            drop: function () { if (cssImg && cssImg._w) cssImg._w.remove(); cssImg = null; },
+            mv: function () { return active && active._bad !== true && box.classList.contains("x-3d") ? active : null; },
+            home: function (m) { if (m && m.parentNode !== box) box.insertBefore(m, loadEl); },
           };
         })();
 
         /* ---------- AR preview ---------- */
-        var ar = $("#ar"), arVid = $("#arVideo"), arDish = $("#arDish"), stream = null, arS = 1, arX = 0, arY = 0;
-        function arApply() { arDish.style.transform = "translate(" + arX + "px," + arY + "px) scale(" + arS + ")"; }
+        var ar = $("#ar"), arVid = $("#arVideo"), arDish = $("#arDish"), arModel = $("#arModel"), arMv = null, stream = null, arS = 1, arX = 0, arY = 0;
+        function arTarget() { return arMv ? arModel : arDish; }
+        function arApply() { arTarget().style.transform = "translate(" + arX + "px," + arY + "px) scale(" + arS + ")"; }
         $("#dmAr").addEventListener("click", function () {
           if (!current) return;
-          arDish.src = NS.poolImg(current.img).src; arDish.alt = current.name + " روی میز شما";
+          var mv = NS.viewer.mv();
+          if (mv && mv.canActivateAR) { try { var pr = mv.activateAR(); if (pr && pr.catch) pr.catch(function () {}); return; } catch (err) {} }
+          arMv = mv;
+          if (arMv) { arModel.insertBefore(arMv, $("#arMove")); arMv.setAttribute("auto-rotate", ""); arMv.setAttribute("aria-label", current.name + " روی میز شما"); }
+          else { arDish.src = NS.poolImg(current.img).src; arDish.alt = current.name + " روی میز شما"; }
           arS = 1; arX = 0; arY = 0; arApply();
-          ar.classList.add("open"); $("#arMsg").hidden = true; arVid.hidden = false; arDish.hidden = false;
+          ar.classList.add("open"); $("#arMsg").hidden = true; arVid.hidden = false; arDish.hidden = !!arMv; arModel.hidden = !arMv;
           if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return arFail();
           navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false })
             .then(function (s) { stream = s; arVid.srcObject = s; var p = arVid.play(); if (p && p.catch) p.catch(function () {}); })
             .catch(arFail);
           $("#arClose").focus();
         });
-        function arFail() { $("#arMsg").hidden = false; arVid.hidden = true; arDish.hidden = true; }
-        function closeAR() { ar.classList.remove("open"); if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; arVid.srcObject = null; }
+        function arFail() { $("#arMsg").hidden = false; arVid.hidden = true; arDish.hidden = true; arModel.hidden = true; }
+        function closeAR() {
+          ar.classList.remove("open"); if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; arVid.srcObject = null;
+          if (arMv) { arModel.style.transform = ""; NS.viewer.home(arMv); arMv = null; } arModel.hidden = true;
+        }
         $("#arClose").addEventListener("click", closeAR);
-        $("#arReset").addEventListener("click", function () { arS = 1; arX = 0; arY = 0; arApply(); });
-        (function () {
+        $("#arReset").addEventListener("click", function () {
+          arS = 1; arX = 0; arY = 0; arApply();
+          if (arMv) { try { arMv.cameraOrbit = "20deg 60deg auto"; arMv.fieldOfView = "auto"; } catch (err) {} }
+        });
+        function arDrag(h) {
           var P = {}, d0 = 0, s0 = 1, lx = 0, ly = 0;
-          arDish.addEventListener("pointerdown", function (e) { P[e.pointerId] = e; arDish.setPointerCapture(e.pointerId); lx = e.clientX; ly = e.clientY;
+          h.addEventListener("pointerdown", function (e) { P[e.pointerId] = e; h.setPointerCapture(e.pointerId); lx = e.clientX; ly = e.clientY;
             var k = Object.keys(P); if (k.length === 2) { d0 = Math.hypot(P[k[0]].clientX - P[k[1]].clientX, P[k[0]].clientY - P[k[1]].clientY); s0 = arS; } });
-          arDish.addEventListener("pointermove", function (e) {
+          h.addEventListener("pointermove", function (e) {
             if (!P[e.pointerId]) return; P[e.pointerId] = e; var k = Object.keys(P);
             if (k.length === 2) { arS = Math.max(0.3, Math.min(3, s0 * Math.hypot(P[k[0]].clientX - P[k[1]].clientX, P[k[0]].clientY - P[k[1]].clientY) / (d0 || 1))); }
             else { arX += e.clientX - lx; arY += e.clientY - ly; lx = e.clientX; ly = e.clientY; }
             arApply();
           });
           function up(e) { delete P[e.pointerId]; var k = Object.keys(P); if (k.length === 1) { lx = P[k[0]].clientX; ly = P[k[0]].clientY; } }
-          arDish.addEventListener("pointerup", up); arDish.addEventListener("pointercancel", up);
-          ar.addEventListener("wheel", function (e) { e.preventDefault(); arS = Math.max(0.3, Math.min(3, arS - e.deltaY * 0.0015)); arApply(); }, { passive: false });
-        })();
+          h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
+        }
+        arDrag(arDish); arDrag($("#arMove"));
+        ar.addEventListener("wheel", function (e) { if (arMv && arMv.contains(e.target)) return; e.preventDefault(); arS = Math.max(0.3, Math.min(3, arS - e.deltaY * 0.0015)); arApply(); }, { passive: false });
 
         /* ---------- tasting menu builder ---------- */
         var picked = {}, shown = 0, DRINK = 450000;
@@ -1510,147 +1663,98 @@
         else safeInit();
       })();
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
     <script>
+      /* hero: model-viewer dish, CSS halo and rings, 2D ember field */
       (function () {
         "use strict";
-        var NS = window.NS, heroBox = document.getElementById("heroCanvas"), hero = document.getElementById("hero");
-        function noGL() { document.documentElement.classList.add("no-webgl"); }
-        function hasGL() {
-          try { var c = document.createElement("canvas"); return !!(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl"))); } catch (e) { return false; }
-        }
-        if (!hasGL()) { noGL(); return; }
-        if (!window.THREE) { noGL(); return; }
-        try { start(window.THREE); } catch (e) { noGL(); }
+        var NS = window.NS || (window.NS = {}), box = document.getElementById("heroCanvas"), hero = document.getElementById("hero");
+        var stage = document.getElementById("heroStage"), mv = document.getElementById("heroMv"), cv = document.getElementById("heroEmbers");
+        if (!box || !stage || !hero) return;
+        var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+        var mobile = window.matchMedia ? window.matchMedia("(max-width: 760px), (pointer: coarse)").matches : false;
 
-        function whenLoaded(img) {
-          return new Promise(function (res, rej) {
-            if (img.complete && img.naturalWidth) return res(img);
-            img.addEventListener("load", function () { res(img); }, { once: true });
-            img.addEventListener("error", rej, { once: true });
-          });
-        }
-        function texFrom(T, img) { var t = new T.Texture(img); t.anisotropy = 4; t.needsUpdate = true; return t; }
-        function dotTex(T) {
-          var c = document.createElement("canvas"); c.width = c.height = 64; var x = c.getContext("2d");
-          var g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
-          g.addColorStop(0, "rgba(255,245,220,1)"); g.addColorStop(0.25, "rgba(243,217,160,.85)"); g.addColorStop(1, "rgba(212,175,106,0)");
-          x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c);
+        /* model-viewer: show the photo until the model is ready, keep it when 3D is unavailable */
+        var gl = false;
+        try { var o = { failIfMajorPerformanceCaveat: true }, tc = document.createElement("canvas"), g = tc.getContext("webgl2", o) || tc.getContext("webgl", o); gl = !!g; if (g && g.getExtension("WEBGL_lose_context")) g.getExtension("WEBGL_lose_context").loseContext(); } catch (e) { gl = false; }
+        function fallback() { stage.classList.remove("is-ready"); stage.classList.add("is-fallback"); }
+        var tpl = document.getElementById("heroMvTpl");
+        if (gl && window.customElements && tpl && tpl.content) { tpl.parentNode.insertBefore(document.importNode(tpl.content, true), tpl); mv = document.getElementById("heroMv"); }
+        if (!mv || !gl || !window.customElements) fallback();
+        else {
+          if (reduce) mv.removeAttribute("auto-rotate");
+          mv.addEventListener("load", function () { stage.classList.add("is-ready"); });
+          mv.addEventListener("error", fallback);
         }
 
-        function start(T) {
-          var mobile = NS.mobile, reduce = NS.reduce, DPR = Math.min(window.devicePixelRatio || 1, 1.5);
-          var renderer;
-          try { renderer = new T.WebGLRenderer({ antialias: !mobile, alpha: true, powerPreference: "high-performance" }); } catch (e) { noGL(); return; }
-          renderer.setPixelRatio(DPR); renderer.setClearColor(0x000000, 0);
-          heroBox.appendChild(renderer.domElement);
-          var scene = new T.Scene(), camera = new T.PerspectiveCamera(42, 1, 0.1, 100);
-          camera.position.set(0, 0, 9);
-
-          var group = new T.Group(); scene.add(group);
-          var glowTex = dotTex(T);
-          var halo = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: 0xd4af6a, transparent: true, opacity: 0.35, depthWrite: false, blending: T.AdditiveBlending }));
-          halo.scale.set(9, 6, 1); halo.position.z = -0.6; group.add(halo);
-
-          var dish = new T.Mesh(new T.PlaneGeometry(5.4, 5.4 * 491 / 900), new T.MeshBasicMaterial({ transparent: true, side: T.DoubleSide, alphaTest: 0.02, opacity: 0 }));
-          group.add(dish);
-          whenLoaded(document.querySelector(".hero__fallback img")).then(function (img) { dish.material.map = texFrom(T, img); dish.material.needsUpdate = true; dish.material.opacity = 1; }).catch(function () {});
-
-          var ringC = new T.Mesh(new T.TorusGeometry(3.4, 0.012, 8, 220), new T.MeshBasicMaterial({ color: 0x22e1ff, transparent: true, opacity: 0.8, blending: T.AdditiveBlending }));
-          var ringM = new T.Mesh(new T.TorusGeometry(3.9, 0.01, 8, 220), new T.MeshBasicMaterial({ color: 0xff3fb4, transparent: true, opacity: 0.7, blending: T.AdditiveBlending }));
-          var ringG = new T.Mesh(new T.TorusGeometry(2.9, 0.008, 8, 200), new T.MeshBasicMaterial({ color: 0xf3d9a0, transparent: true, opacity: 0.55, blending: T.AdditiveBlending }));
-          ringC.rotation.x = 1.25; ringM.rotation.x = 1.4; ringM.rotation.y = 0.35; ringG.rotation.x = 1.1; ringG.rotation.y = -0.3;
-          scene.add(ringC, ringM, ringG);
-
-          var N = mobile ? 1400 : 4200, pos = new Float32Array(N * 3), spd = new Float32Array(N), col = new Float32Array(N * 3);
-          var c1 = new T.Color(0xd4af6a), c2 = new T.Color(0xf3d9a0), tmp = new T.Color();
-          for (var i = 0; i < N; i++) {
-            var r = 2.6 + Math.random() * 7, a = Math.random() * Math.PI * 2;
-            pos[i * 3] = Math.cos(a) * r; pos[i * 3 + 1] = (Math.random() - 0.5) * 12; pos[i * 3 + 2] = Math.sin(a) * r - 2;
-            spd[i] = 0.004 + Math.random() * 0.014; tmp.copy(c1).lerp(c2, Math.random()); col[i * 3] = tmp.r; col[i * 3 + 1] = tmp.g; col[i * 3 + 2] = tmp.b;
+        /* embers */
+        var ctx = null, W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 1.5), parts = [], sprite = null;
+        var emberRGB = [243, 217, 160];
+        try { ctx = cv ? cv.getContext("2d") : null; } catch (e) { ctx = null; }
+        function makeSprite() {
+          var s = document.createElement("canvas"); s.width = s.height = 32; var x = s.getContext("2d");
+          var gr = x.createRadialGradient(16, 16, 0, 16, 16, 16), c = emberRGB.join(",");
+          gr.addColorStop(0, "rgba(255,248,230,1)"); gr.addColorStop(0.3, "rgba(" + c + ",0.85)"); gr.addColorStop(1, "rgba(" + c + ",0)");
+          x.fillStyle = gr; x.fillRect(0, 0, 32, 32); sprite = s;
+        }
+        function spawn(p, anyY) {
+          p.x = Math.random() * W; p.y = anyY ? Math.random() * H : H + 10 + Math.random() * 40;
+          p.r = (mobile ? 3 : 2.5) + Math.random() * 6; p.vy = 0.25 + Math.random() * 0.9; p.vx = (Math.random() - 0.5) * 0.25;
+          p.a = 0.35 + Math.random() * 0.6; p.ph = Math.random() * 6.28; p.sw = 0.3 + Math.random() * 0.8;
+          return p;
+        }
+        function size() {
+          if (!ctx) return;
+          W = box.clientWidth || window.innerWidth; H = box.clientHeight || window.innerHeight;
+          cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        }
+        function draw(step) {
+          ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = "lighter";
+          for (var i = 0; i < parts.length; i++) {
+            var p = parts[i];
+            if (step) { p.ph += 0.03; p.y -= p.vy; p.x += p.vx + Math.sin(p.ph) * p.sw * 0.3; if (p.y < -20) spawn(p, false); }
+            var fade = Math.min(1, p.y / (H * 0.25)) * (0.75 + Math.sin(p.ph * 2) * 0.25);
+            ctx.globalAlpha = Math.max(0, p.a * fade);
+            ctx.drawImage(sprite, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
           }
-          var pg = new T.BufferGeometry(); pg.setAttribute("position", new T.BufferAttribute(pos, 3)); pg.setAttribute("color", new T.BufferAttribute(col, 3));
-          var pts = new T.Points(pg, new T.PointsMaterial({ size: mobile ? 0.07 : 0.055, map: glowTex, vertexColors: true, transparent: true, opacity: 0.9, depthWrite: false, blending: T.AdditiveBlending, sizeAttenuation: true }));
-          scene.add(pts);
-
-          NS.setMood = function (m) {
-            var night = m === "night";
-            halo.material.color.set(night ? 0x22e1ff : 0xd4af6a);
-            ringG.material.color.set(night ? 0x9ff3ff : 0xf3d9a0);
-            pts.material.color.set(night ? 0xbff6ff : 0xffffff);
-          };
-
-          function resize() {
-            var w = heroBox.clientWidth || window.innerWidth, h = heroBox.clientHeight || window.innerHeight;
-            renderer.setSize(w, h, false); camera.aspect = w / h;
-            camera.position.z = w < 600 ? 12.5 : w < 1000 ? 10.5 : 9; camera.updateProjectionMatrix();
-          }
-          resize(); window.addEventListener("resize", resize);
-
-          var tx = 0, ty = 0, mx = 0, my = 0;
-          window.addEventListener("pointermove", function (e) { if (!visible) return; tx = (e.clientX / window.innerWidth - 0.5) * 2; ty = (e.clientY / window.innerHeight - 0.5) * 2; }, { passive: true });
-          window.addEventListener("deviceorientation", function (e) {
-            if (e.gamma == null) return; tx = Math.max(-1, Math.min(1, e.gamma / 30)); ty = Math.max(-1, Math.min(1, ((e.beta || 45) - 45) / 30));
-          }, { passive: true });
-
-          var visible = true, running = false, t = 0;
-          function frame() {
-            if (!visible || document.hidden) { running = false; return; }
-            running = true; t += reduce ? 0.002 : 0.01;
-            mx += (tx - mx) * 0.05; my += (ty - my) * 0.05;
-            group.rotation.y = Math.sin(t * 0.6) * 0.35 + mx * 0.5; group.rotation.x = -0.12 + Math.cos(t * 0.5) * 0.08 + my * 0.3;
-            group.position.y = 0.35 + Math.sin(t) * 0.15;
-            ringC.rotation.z += reduce ? 0.0005 : 0.003; ringM.rotation.z -= reduce ? 0.0004 : 0.0022; ringG.rotation.z += 0.0015;
-            if (!reduce) {
-              for (var i = 0; i < N; i++) { var k = i * 3 + 1; pos[k] += spd[i]; if (pos[k] > 6) pos[k] = -6; }
-              pg.attributes.position.needsUpdate = true; pts.rotation.y += 0.0008;
-            }
-            camera.position.x += (mx * 0.6 - camera.position.x) * 0.05; camera.lookAt(0, 0, 0);
-            renderer.render(scene, camera);
-            requestAnimationFrame(frame);
-          }
-          function kick() { if (!running && visible && !document.hidden) requestAnimationFrame(frame); }
-          if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; kick(); }).observe(hero);
-          document.addEventListener("visibilitychange", kick);
-          kick();
-
-          /* Dish Studio viewer */
-          NS.makeViewer = function (box) {
-            var r = new T.WebGLRenderer({ antialias: true, alpha: true }); r.setPixelRatio(DPR); r.setClearColor(0, 0);
-            box.prepend(r.domElement);
-            var sc = new T.Scene(), cm = new T.PerspectiveCamera(38, 1, 0.1, 50);
-            sc.add(new T.AmbientLight(0xffffff, 0.5));
-            var key = new T.PointLight(0xf3d9a0, 1.6, 20); key.position.set(2, 4, 4); sc.add(key);
-            var rim = new T.PointLight(0x22e1ff, 1.0, 20); rim.position.set(-3, 1, -3); sc.add(rim);
-            var stage = new T.Group(); sc.add(stage);
-            var ped = new T.Mesh(new T.CylinderGeometry(1.9, 2.1, 0.35, 64), new T.MeshStandardMaterial({ color: 0x15151c, metalness: 0.8, roughness: 0.35 }));
-            ped.position.y = -0.95; stage.add(ped);
-            var lip = new T.Mesh(new T.TorusGeometry(1.92, 0.025, 8, 120), new T.MeshBasicMaterial({ color: 0xd4af6a })); lip.rotation.x = Math.PI / 2; lip.position.y = -0.77; stage.add(lip);
-            var glow = new T.Mesh(new T.TorusGeometry(2.1, 0.012, 8, 120), new T.MeshBasicMaterial({ color: 0x22e1ff, transparent: true, opacity: 0.8, blending: T.AdditiveBlending })); glow.rotation.x = Math.PI / 2; glow.position.y = -1.13; stage.add(glow);
-            for (var i = 0; i < 12; i++) { var m = new T.Mesh(new T.SphereGeometry(0.03, 8, 8), new T.MeshBasicMaterial({ color: 0xf3d9a0 })); var a = i / 12 * Math.PI * 2; m.position.set(Math.cos(a) * 1.92, -0.74, Math.sin(a) * 1.92); stage.add(m); }
-            var plate = new T.Mesh(new T.PlaneGeometry(3.4, 3.4 * 491 / 900), new T.MeshBasicMaterial({ transparent: true, side: T.DoubleSide, alphaTest: 0.02 }));
-            plate.position.y = 0.1; stage.add(plate);
-            var cache = {};
-            function size() { var w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; r.setSize(w, h, false); cm.aspect = w / h; cm.updateProjectionMatrix(); }
-            window.addEventListener("resize", size);
-            return {
-              setDish: function (img) {
-                size(); plate.material.opacity = 0;
-                whenLoaded(img).then(function () {
-                  if (!cache[img.src]) cache[img.src] = texFrom(T, img);
-                  plate.material.map = cache[img.src]; plate.material.opacity = 1; plate.material.needsUpdate = true;
-                }).catch(function () {});
-              },
-              render: function (ry, rx, z) {
-                if (!r.domElement.width || r.domElement.width < 2) size();
-                stage.rotation.y = ry; var d = 6.8 / z;
-                cm.position.set(0, Math.sin(rx) * d + 0.4, Math.cos(rx) * d); cm.lookAt(0, -0.2, 0);
-                r.render(sc, cm);
-              },
-            };
-          };
+          ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
         }
+        var visible = true, running = false;
+        function frame() {
+          if (!visible || document.hidden || reduce) { running = false; return; }
+          running = true; draw(true); stepParallax();
+          requestAnimationFrame(frame);
+        }
+        function kick() { if (!running && visible && !document.hidden && !reduce) requestAnimationFrame(frame); }
+        if (ctx) {
+          makeSprite(); size();
+          for (var i = 0, N = mobile ? 120 : 300; i < N; i++) parts.push(spawn({}, true));
+          draw(false);
+          window.addEventListener("resize", function () { size(); if (reduce || !running) draw(false); });
+        }
+
+        /* mouse parallax on the stage wrapper only */
+        var tx = 0, ty = 0, mx = 0, my = 0;
+        function stepParallax() {
+          mx += (tx - mx) * 0.06; my += (ty - my) * 0.06;
+          stage.style.transform = "translate3d(" + (mx * 18).toFixed(2) + "px," + (my * 12).toFixed(2) + "px,0) rotateY(" + (mx * 4).toFixed(2) + "deg) rotateX(" + (-my * 3).toFixed(2) + "deg)";
+        }
+        if (!reduce && !mobile) window.addEventListener("pointermove", function (e) {
+          if (!visible) return; tx = (e.clientX / window.innerWidth - 0.5) * 2; ty = (e.clientY / window.innerHeight - 0.5) * 2;
+        }, { passive: true });
+
+        if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; kick(); }).observe(hero);
+        document.addEventListener("visibilitychange", kick);
+        kick();
+
+        /* mood switcher: halo and ring colors through CSS variables */
+        NS.setMood = function (m) {
+          var night = m === "night";
+          box.classList.toggle("is-night", night);
+          emberRGB = night ? [191, 246, 255] : [243, 217, 160];
+          if (ctx) { makeSprite(); if (reduce || !running) draw(false); }
+        };
       })();
     </script>
-  </body>
+  <script>(function(){try{var f=document.querySelector('.fab'),b=document.getElementById('booking');if(!f||!b||!('IntersectionObserver' in window))return;new IntersectionObserver(function(e){f.classList.toggle('is-hidden',e[0].isIntersecting)},{threshold:0.05}).observe(b);}catch(e){}})();</script>
+</body>
 </html>
